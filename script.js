@@ -273,156 +273,134 @@
   }
 
   /* -------------------- HOMEPAGE EXTRAS -------------------- */
-  /* -------------------- CINEMATIC SCROLL VIDEO -------------------- */
+  /* -------------------- CINEMATIC FACTION VIDEO -------------------- */
   function setupScrollVideo() {
-    const tracks = $$('.video-scroll-track');
-    if (!tracks.length || reducedMotion) return;
+    const tracks = $$('.video-scroll-track.faction-video-intro');
+    if (!tracks.length) return;
 
     tracks.forEach(track => {
       const video = $('.scroll-video', track);
-      const progressBar = $('.video-progress span', track);
-      const centerCopy = $('.video-center-copy', track);
-      const hint = $('.video-scroll-hint', track);
       if (!video) return;
 
-      // The video follows scroll directly. 
-      const FPS = 30;
-      const FRAME = 1 / FPS;
-      const MIN_SEEK_GAP_MS = 20;
-
-      let duration = 0;
-      let targetTime = 0;
-      let ready = false;
-      let renderRaf = 0;
-      let seekRaf = 0;
-      let destroyed = false;
-      let rawProgress = 0;
-      let lastApplied = -1;
-      let lastSeekStamp = -Infinity;
-      let seeking = false;
-      let pendingSeek = false;
-
-      video.preload = 'auto';
-      video.autoplay = false;
+      const body = document.body;
+      body.classList.add('faction-intro-locked');
       video.muted = true;
+      video.defaultMuted = true;
+      video.volume = 0;
+      video.autoplay = false;
+      video.loop = false;
       video.playsInline = true;
       video.pause();
 
-      const clamp01 = value => Math.max(0, Math.min(1, value));
+      const skip = document.createElement('button');
+      skip.type = 'button';
+      skip.className = 'faction-intro-skip';
+      skip.textContent = document.documentElement.lang === 'en' ? 'SKIP' : 'SALTAR';
+      skip.setAttribute('aria-label', document.documentElement.lang === 'en' ? 'Skip intro' : 'Saltar introducción');
+      track.querySelector('.video-scroll-sticky')?.appendChild(skip);
 
-      const calculate = () => {
-        const rect = track.getBoundingClientRect();
-        const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
-        const raw = clamp01(-rect.top / scrollable);
-
-        // Keep the small cinematic ease at the start/end without delaying the
-        // middle of the sequence.
-        const eased = raw < 0.035
-          ? (raw / 0.035) * 0.018
-          : raw > 0.975
-            ? 0.982 + ((raw - 0.975) / 0.025) * 0.018
-            : 0.018 + ((raw - 0.035) / 0.94) * 0.964;
-
-        rawProgress = raw;
-        targetTime = Math.max(0, Math.min(duration, eased * Math.max(0, duration - FRAME * 0.5)));
-
-        if (progressBar) {
-          progressBar.style.transform = `scaleY(${raw})`;
+      // Desplazamiento controlado y cancelable: si el usuario toma el control,
+      // detenemos la animación para no pelear contra su propio scroll.
+      let scrollAnimationFrame = null;
+      let userTookScrollControl = false;
+      const cancelAutoScroll = () => {
+        userTookScrollControl = true;
+        if (scrollAnimationFrame !== null) {
+          window.cancelAnimationFrame(scrollAnimationFrame);
+          scrollAnimationFrame = null;
         }
-        track.classList.toggle('is-complete', raw > 0.94);
-
-        if (centerCopy) {
-          const introFade = Math.min(1, raw / 0.14);
-          const outroFade = raw > 0.72 ? Math.max(0, 1 - (raw - 0.72) / 0.22) : 1;
-          const alpha = introFade * outroFade;
-          const lift = raw < 0.5 ? (0.5 - raw) * 28 : 0;
-          centerCopy.style.opacity = String(Math.min(1, alpha));
-          centerCopy.style.transform = `translate(-50%, calc(-50% + ${lift.toFixed(1)}px)) scale(${(1 + raw * 0.028).toFixed(4)})`;
-        }
-
-        if (hint) hint.style.opacity = String(Math.max(0, 1 - raw / 0.18));
       };
+      const userScrollKeys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
+      window.addEventListener('wheel', cancelAutoScroll, { passive: true });
+      window.addEventListener('touchstart', cancelAutoScroll, { passive: true });
+      window.addEventListener('pointerdown', cancelAutoScroll, { passive: true });
+      window.addEventListener('keydown', (event) => {
+        if (userScrollKeys.includes(event.key)) cancelAutoScroll();
+      });
 
-      const getNextTime = () => {
-        return Math.max(
-          0,
-          Math.min(
-            duration - 0.001,
-            Math.round(targetTime / FRAME) * FRAME
-          )
-        );
-      };
-
-      const requestSeek = () => {
-        if (destroyed || !ready || !duration) return;
-        pendingSeek = true;
-        if (!seekRaf) seekRaf = requestAnimationFrame(runSeek);
-      };
-
-      const runSeek = (stamp) => {
-        seekRaf = 0;
-        if (destroyed || !ready || !duration || !pendingSeek) return;
-        if (seeking) return;
-
-        if (stamp - lastSeekStamp < MIN_SEEK_GAP_MS) {
-          seekRaf = requestAnimationFrame(runSeek);
+      const smoothScrollTo = (element, duration = 1900) => {
+        if (!element || userTookScrollControl) return;
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduceMotion) {
+          element.scrollIntoView({ behavior: 'auto', block: 'start' });
           return;
         }
+        const startY = window.scrollY;
+        const targetY = Math.max(0, startY + element.getBoundingClientRect().top);
+        const distance = targetY - startY;
+        if (Math.abs(distance) < 70) return;
+        const startTime = performance.now();
+        const easeInOutCubic = (t) => t < 0.5
+          ? 4 * t * t * t
+          : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        const animate = (now) => {
+          if (userTookScrollControl) {
+            scrollAnimationFrame = null;
+            return;
+          }
+          const progress = Math.min((now - startTime) / duration, 1);
+          window.scrollTo(0, startY + distance * easeInOutCubic(progress));
+          if (progress < 1) scrollAnimationFrame = window.requestAnimationFrame(animate);
+          else scrollAnimationFrame = null;
+        };
+        scrollAnimationFrame = window.requestAnimationFrame(animate);
+      };
 
-        const next = getNextTime();
-        pendingSeek = false;
-        if (Math.abs(next - lastApplied) < FRAME * 0.75) return;
+      // Botón discreto para volver al comienzo de la sección de la facción.
+      const backTop = document.createElement('button');
+      backTop.type = 'button';
+      backTop.className = 'faction-back-top';
+      backTop.textContent = document.documentElement.lang === 'en' ? '↑ BACK TO TOP' : '↑ VOLVER ARRIBA';
+      backTop.setAttribute('aria-label', document.documentElement.lang === 'en' ? 'Back to the top of this section' : 'Volver al inicio de esta sección');
+      backTop.addEventListener('click', () => smoothScrollTo(track, 1900));
+      document.body.appendChild(backTop);
 
-        try {
-          seeking = true;
-          video.currentTime = next;
-          lastApplied = next;
-          lastSeekStamp = stamp;
-        } catch (_) {
-          seeking = false;
+      let released = false;
+      const releaseIntro = () => {
+        if (released) return;
+        released = true;
+        video.pause();
+        track.classList.add('is-complete');
+        body.classList.remove('faction-intro-locked');
+        body.classList.add('faction-intro-released');
+        skip.classList.add('is-hidden');
+
+        // Si el usuario ya ha empezado a bajar, respetamos su posición.
+        // Si no ha interactuado con el scroll, llevamos la página a proyectos en 1,9 s.
+        const destination = $('.projects-page > .page-header');
+        const alreadyScrolled = window.scrollY > 100;
+        if (destination && !alreadyScrolled && !userTookScrollControl) {
+          window.setTimeout(() => smoothScrollTo(destination, 1900), 180);
         }
       };
 
-      const scheduleRender = () => {
-        if (!renderRaf) {
-          renderRaf = requestAnimationFrame(() => {
-            renderRaf = 0;
-            if (destroyed) return;
-            calculate();
-            requestSeek();
+      video.addEventListener('ended', releaseIntro, { once: true });
+      skip.addEventListener('click', () => {
+        if (released) return;
+        try { video.currentTime = video.duration || video.currentTime; } catch (_) {}
+        releaseIntro();
+      });
+
+      const startVideo = () => {
+        if (track.dataset.videoStarted === 'true' || released) return;
+        track.dataset.videoStarted = 'true';
+        video.currentTime = 0;
+        const playback = video.play();
+        if (playback && typeof playback.catch === 'function') {
+          playback.catch(() => {
+            track.dataset.videoStarted = 'false';
+            skip.textContent = document.documentElement.lang === 'en' ? 'PLAY INTRO' : 'REPRODUCIR';
+            skip.addEventListener('click', () => {
+              if (released) return;
+              video.play().catch(releaseIntro);
+            }, { once: true });
           });
         }
       };
 
-      const onReady = () => {
-        duration = Number.isFinite(video.duration) ? video.duration : 0;
-        ready = duration > 0;
-        lastApplied = -1;
-        seeking = false;
-        pendingSeek = true;
-        video.classList.add('scrub-ready');
-        calculate();
-        requestSeek();
-      };
-
-      video.addEventListener('loadedmetadata', onReady, { once: true });
-      video.addEventListener('seeked', () => {
-        seeking = false;
-        // Apply only the newest scroll target; this avoids a queue of stale seeks.
-        if (pendingSeek || Math.abs(targetTime - lastApplied) >= FRAME * 0.75) requestSeek();
-      });
-      video.addEventListener('canplay', () => {
-        ready = Number.isFinite(video.duration) && video.duration > 0;
-      }, { once: true });
-
-      if (video.readyState >= 1) onReady();
-
-      window.addEventListener('scroll', scheduleRender, { passive: true });
-      window.addEventListener('resize', scheduleRender, { passive: true });
-      window.addEventListener('pagehide', () => { destroyed = true; }, { once: true });
-
-      calculate();
-      requestSeek();
+      // La intro comienza al cargar la página; si el navegador bloquea autoplay,
+      // el mismo botón permite iniciar el vídeo con un toque.
+      startVideo();
     });
   }
 
@@ -665,9 +643,6 @@
     try { localStorage.setItem('patpur_language', current); } catch (_) {}
   }
 
-
-
-  /* -------------------- V4 GLOBAL CHROME -------------------- */
   function setupLanguageSwitch() {
     $$('.navbar').forEach(nav => {
       const links = $('.nav-links', nav);
@@ -747,7 +722,6 @@
     });
   }
 
-  /* -------------------- TRANSFORMER ATMOSPHERE -------------------- */
   function setupTransformerAtmosphere() {
     const body = document.body;
     if (!$('.cybertron-layer') && body.classList.contains('cybertron-bg')) {
@@ -779,8 +753,6 @@
   }
 
 
-
-  /* -------------------- V7 // CINEMATIC HOME SYSTEM -------------------- */
   function setupV7CinematicHome() {
     const hero = $('.hero-wrapper');
     if (!hero) return;
@@ -875,7 +847,6 @@
 
   }
 
-  /* -------------------- V7 // PROJECT DOSSIER FX -------------------- */
   function setupV7ProjectChrome() {
     const cards = $$('.project-card');
     cards.forEach((card, index) => {
@@ -890,7 +861,6 @@
     $$('.project-detail').forEach(detail => detail.classList.add('dossier-detail'));
   }
 
-  /* -------------------- V7 // ABOUT TERMINAL / DATA FX -------------------- */
   function setupV7About() {
     const page = $('.about-redesign');
     if (!page || $('.about-side-status')) return;
@@ -901,8 +871,6 @@
   }
 
 
-
-  /* -------------------- V10 // CYBERTRON EXPERIENCE -------------------- */
   function setupV10Experience() {
     const lang = document.documentElement.lang === 'en';
     const home = $('.hero-wrapper');
