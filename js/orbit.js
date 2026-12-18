@@ -1,5 +1,4 @@
-/* Lightweight WebGL 2 renderer for the ten static meshes of assets/cybertron.glb.
-   This asset has no parent transforms, skinning, external buffers or animation. */
+/*This asset has no parent transforms, skinning, external buffers or animation. */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -10,6 +9,8 @@
   const initial = {yaw: -1.02, pitch: .18, zoom: 1};
   let view = {...initial}, spin = !motion.matches, frame, last, visible = true, drag;
   let paint, renderer, loading, still=false;
+  // OAuth returns to the chat. Wait until the globe is actually requested.
+  let deferred=['#comms','#analytics','#terminal'].includes(location.hash);
   const light=()=>document.documentElement.dataset?.quality==='lite';
   const full=()=>document.documentElement.dataset?.quality==='full';
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -87,15 +88,24 @@
     const loc=name=>gl.getUniformLocation(program,name);
     const uniforms=Object.fromEntries(['rotation','projection','scale','power','relief','transparent','hasMetal','edge'].map(x=>[x,loc(x)]));
     ['diffuse','emission','bump','metal'].forEach((name,i)=>gl.uniform1i(loc(name),i));
-    const images=await Promise.all(doc.images.map(async image=>{
+    const textures=new Map();
+    const images=[];
+    // Decode at most three textures at once to avoid a large temporary memory spike.
+    async function uploadImage(image){
+      const id=image.bufferView;
+      if(textures.has(id))return textures.get(id);
       const blob=new Blob([block(image.bufferView)],{type:image.mimeType});
       const bmp=await createImageBitmap(blob,{premultiplyAlpha:'none',colorSpaceConversion:'none'});
       const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bmp);bmp.close();
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
       gl.generateMipmap(gl.TEXTURE_2D);
+      textures.set(id,t);
       return t;
-    }));
+    }
+    for(let i=0;i<doc.images.length;i+=3){
+      images.push(...await Promise.all(doc.images.slice(i,i+3).map(uploadImage)));
+    }
     const texture=t=>t ? images[doc.textures[t.index].source] : images[0];
     const meshes=doc.nodes.map(node=>{
       const prim=doc.meshes[node.mesh].primitives[0], attr=prim.attributes;
@@ -148,7 +158,8 @@
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
     paint(view);positionPins();
     const angle=Math.round((view.yaw*180/Math.PI%360+360)%360)%360;
-    $('heading').textContent=String(angle).padStart(3,'0')+'°';
+    const heading=String(angle).padStart(3,'0')+'°';
+    if($('heading').textContent!==heading)$('heading').textContent=heading;
   }
   function tick(now){
     if(!last||now-last>=(full()?32:48)){
@@ -177,7 +188,12 @@
     draw();
   }
   document.addEventListener('os:faction',updateLighting);
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}).observe(stage);
+  new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;sync();
+    if(visible && deferred && !document.hidden && document.readyState==='complete'){
+      deferred=false;if(!still&&!paint)load();
+    }
+  }).observe(stage);
   document.addEventListener('visibilitychange',sync);
   motion.addEventListener('change',()=>{spin=!motion.matches;sync();});
   canvas.onpointerdown=e=>{
@@ -285,6 +301,7 @@
     savedState();centerCity(c);
   }
   function openMap(c=selected){
+    if(deferred&&!still){deferred=false;load();}
     if(!dialog.open){
       wasSpinning=spin;
       $('mapView').append(stage);
@@ -316,6 +333,24 @@
   function fallback(){
     paint=null;sync();positionPins();stage.classList.remove('rendered');$('orbitState').textContent=es?'Vista previa':'Preview';
   }
+  // Some hosts serve the .gz already decoded. Check the signature before inflating.
+  async function readModel(signal){
+    if(typeof DecompressionStream==='function'){
+      try{
+        const response=await fetch('../assets/cybertron.glb.gz',{signal,priority:'low'});
+        if(!response.ok)throw Error('Packed GLB');
+        const packed=await response.arrayBuffer();
+        const header=new Uint8Array(packed,0,4);
+        const bytes=header[0]===31 && header[1]===139?
+          await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():packed;
+        const view=new DataView(bytes);
+        if(view.getUint32(0,true)===0x46546c67 && view.getUint32(8,true)===bytes.byteLength)return bytes;
+      }catch(error){if(signal.aborted)throw error;}
+    }
+    const original=await fetch('../assets/cybertron.glb',{signal,priority:'low'});
+    if(!original.ok)throw Error('GLB '+original.status);
+    return original.arrayBuffer();
+  }
   async function load(){
     if(loading||still)return;
     const task=new AbortController();loading=task;
@@ -329,9 +364,9 @@
         return;
       }
       if(!renderer)return fallback();
-      const response=await fetch('../assets/cybertron.glb',{signal:task.signal});
-      if(!response.ok)throw Error('GLB '+response.status);
-      paint=await build(renderer,await response.arrayBuffer());
+      const bytes=await readModel(task.signal);
+      if(task.signal.aborted)return;
+      paint=await build(renderer,bytes);
       if(!still){stage.classList.add('rendered');draw();sync();if(dialog.open)centerCity(selected);}
     }catch(error){
       if(!task.signal.aborted){console.warn('Cybertron',error);fallback();}
@@ -348,13 +383,23 @@
       stopFlight();positionPins();
       loading?.abort();sync();
       stage.classList.remove('rendered');
-      $('orbitState').textContent=es?'Activar 3D · 11 MB':'Enable 3D · 11 MB';
+      const size=typeof DecompressionStream==='function'?'7.7':'11.2';
+      $('orbitState').textContent=(es?'Activar 3D · ':'Enable 3D · ')+size+' MB';
       $('orbitState').disabled=false;
       $('orbitState').onclick=()=>cyberPrefs.setQuality('full');
     }else if(paint){
       stage.classList.add('rendered');draw();sync();
-    }else load();
+    }else if(!deferred)load();
   }
+  window.addEventListener('load',()=>{
+    if(!deferred)return;
+    requestAnimationFrame(()=>{
+      const r=stage.getBoundingClientRect();
+      if(deferred && r.bottom>0 && r.top<window.innerHeight){
+        deferred=false;if(!still&&!paint)load();
+      }
+    });
+  });
   document.addEventListener('os:quality',applyQuality);
   updateLighting();applyQuality();positionPins();
 })();

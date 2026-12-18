@@ -97,7 +97,7 @@ const cyberPrefs = (() => {
     const button=document.createElement('button'),icon=document.createElement('img');
     button.type='button';button.title=name;button.setAttribute('aria-label',name);
     button.dataset.side=name.toLowerCase();
-    icon.src=new URL(button.dataset.side+'.png',icons).href;icon.alt='';
+    icon.src=new URL(button.dataset.side+'.webp',icons).href;icon.alt='';
     button.append(icon);picker.append(button);
     button.onclick=()=>apply(button.dataset.side,true);
   }
@@ -147,27 +147,6 @@ const cyberPrefs = (() => {
     btn.classList.toggle('playing', playing);
   }
 
-  function startMusic() {
-    if (musicStarted) return;
-    const audio = getAudio();
-    if (!audio || sessionStorage.getItem(MUSIC_KEY) === 'off') return;
-    audio.volume = 0;
-    audio.play().then(() => {
-      musicStarted = true;
-      if (reducedMotion) {
-        audio.volume = 0.28;
-      } else {
-        let v = 0;
-        const fade = setInterval(() => {
-          v = Math.min(v + 0.012, 0.28);
-          audio.volume = v;
-          if (v >= 0.28) clearInterval(fade);
-        }, 80);
-      }
-      updateMusicUI(true);
-    }).catch(() => {});
-  }
-
   window.toggleMusic = function toggleMusic() {
     const audio = getAudio();
     if (!audio) return;
@@ -190,13 +169,6 @@ const cyberPrefs = (() => {
       updateMusicUI(false);
     }
   };
-
-  function onInteraction() {
-    startMusic();
-    document.removeEventListener('click', onInteraction);
-    document.removeEventListener('keydown', onInteraction);
-    document.removeEventListener('touchstart', onInteraction);
-  }
 
   /* -------------------- NAVIGATION -------------------- */
   function buildMobileNav() {
@@ -284,13 +256,14 @@ const cyberPrefs = (() => {
     if (!ctx) return;
 
     const mobile = window.innerWidth < 700;
-    const count = reducedMotion ? 45 : mobile ? 60 : 115;
+    const count = reducedMotion ? 35 : mobile ? 42 : 82;
     let W = 0, H = 0, dpr = 1;
     let pts = [];
     let mouseX = -9999, mouseY = -9999;
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      if(cyberPrefs.lite()){canvas.width=canvas.height=1;pts=[];return;}
+      dpr = Math.min(window.devicePixelRatio || 1, cyberPrefs.level()==='full'?1.5:1);
       W = window.innerWidth;
       H = window.innerHeight;
       canvas.width = Math.round(W * dpr);
@@ -298,7 +271,8 @@ const cyberPrefs = (() => {
       canvas.style.width = `${W}px`;
       canvas.style.height = `${H}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      pts = Array.from({ length: count }, () => ({
+      pts = Array.from({ length: count }, (_,index) => ({
+        index,
         x: Math.random() * W,
         y: Math.random() * H,
         r: Math.random() * 1.45 + 0.25,
@@ -364,7 +338,7 @@ const cyberPrefs = (() => {
         buckets.get(key).push(p);
       }
 
-      const seen = new Set();
+
       for (const [key, arr] of buckets) {
         const [gx, gy] = key.split(':').map(Number);
         for (let ox = -1; ox <= 1; ox++) {
@@ -373,14 +347,13 @@ const cyberPrefs = (() => {
             if (!list) continue;
             for (const a of arr) {
               for (const b of list) {
-                if (a === b) continue;
-                const id = a.x < b.x || (a.x === b.x && a.y <= b.y) ? `${a.x}:${a.y}|${b.x}:${b.y}` : `${b.x}:${b.y}|${a.x}:${a.y}`;
-                if (seen.has(id)) continue;
-                seen.add(id);
+                // Each point belongs to one bucket. Visit unordered pairs once.
+                if (a.index>=b.index) continue;
                 const dx = a.x - b.x;
                 const dy = a.y - b.y;
-                const d = Math.hypot(dx, dy);
-                if (d < 96) {
+                const d2=dx*dx+dy*dy;
+                if(d2<9216){
+                  const d=Math.sqrt(d2);
                   ctx.beginPath();
                   ctx.moveTo(a.x, a.y);
                   ctx.lineTo(b.x, b.y);
@@ -402,7 +375,7 @@ const cyberPrefs = (() => {
       if(!cyberPrefs.lite()&&!document.hidden)animation=requestAnimationFrame(draw);
     };
     document.addEventListener('visibilitychange',resume);
-    document.addEventListener('os:quality',resume);
+    document.addEventListener('os:quality',()=>{resize();resume();});
     resume();
   }
 
@@ -531,13 +504,13 @@ const cyberPrefs = (() => {
         </div>
         <div class="home-module-grid">
           <a class="home-module autobot-module" href="${isEn ? 'autobots-en.html' : 'autobots-es.html'}">
-            <span class="module-index">01</span><img src="../img/autobots.png" alt="Autobots"><div><strong>AUTOBOTS</strong><span>${isEn ? 'Utility · automation · hardware' : 'Utilidad · automatización · hardware'}</span></div><b>↗</b>
+            <span class="module-index">01</span><img src="../img/autobots.webp" alt="Autobots"><div><strong>AUTOBOTS</strong><span>${isEn ? 'Utility · automation · hardware' : 'Utilidad · automatización · hardware'}</span></div><b>↗</b>
           </a>
           <a class="home-module decep-module" href="${isEn ? 'decepticons-en.html' : 'decepticons-es.html'}">
-            <span class="module-index">02</span><img src="../img/decepticons.png" alt="Decepticons"><div><strong>DECEPTICONS</strong><span>${isEn ? 'ASM · binaries · low level' : 'ASM · binarios · bajo nivel'}</span></div><b>↗</b>
+            <span class="module-index">02</span><img src="../img/decepticons.webp" alt="Decepticons"><div><strong>DECEPTICONS</strong><span>${isEn ? 'ASM · binaries · low level' : 'ASM · binarios · bajo nivel'}</span></div><b>↗</b>
           </a>
           <a class="home-module about-module" href="${isEn ? 'about-en.html' : 'about-es.html'}">
-            <span class="module-index">03</span><img src="../img/info.png" alt="About"><div><strong>${isEn ? 'ABOUT' : 'SOBRE MÍ'}</strong><span>${isEn ? 'Profile · stack · stats' : 'Perfil · herramientas · estadísticas'}</span></div><b>↗</b>
+            <span class="module-index">03</span><img src="../img/info.webp" alt="About"><div><strong>${isEn ? 'ABOUT' : 'SOBRE MÍ'}</strong><span>${isEn ? 'Profile · stack · stats' : 'Perfil · herramientas · estadísticas'}</span></div><b>↗</b>
           </a>
         </div>
         <div class="home-system-line"><span>SYS.STATUS</span><i></i><span>${isEn ? 'ONLINE' : 'EN LÍNEA'}</span><span>PORTFOLIO.V3</span><span>ES // EN</span></div>
@@ -1330,10 +1303,7 @@ const cyberPrefs = (() => {
     setupProjectShowcase();
     setupLanguageMemory();
 
-    document.addEventListener('click', onInteraction, { passive: true });
-    document.addEventListener('keydown', onInteraction, { passive: true });
-    document.addEventListener('touchstart', onInteraction, { passive: true });
-    window.addEventListener('load', startMusic, { once: true });
+
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });

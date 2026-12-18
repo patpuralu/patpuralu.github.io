@@ -56,9 +56,9 @@ img { display: block; }
 }
 
 .cybertron-bg {
-  /* style.css lives at the project root, so img/ is NOT ../img/ */
+
   background-color: var(--dark);
-  background-image: url('../img/cybertron.png');
+  background-image: url('../img/cybertron.webp');
   background-position: center var(--cybertron-bg-y, 50%);
   background-size: cover;
   background-repeat: no-repeat;
@@ -2565,7 +2565,7 @@ body.enhanced.cybertron-bg .hero-wrapper {
   pointer-events: none;
   background:
     radial-gradient(circle at 50% 42%, transparent 0 38%, rgba(0,0,0,.24) 78%, rgba(0,0,0,.52) 100%),
-    url('../img/cybertron.png') center calc(50% + var(--cybertron-drift,0px)) / cover no-repeat;
+    url('../img/cybertron.webp') center calc(50% + var(--cybertron-drift,0px)) / cover no-repeat;
   filter: saturate(.82) contrast(1.06) brightness(.72);
   transform: translateZ(0) scale(1.025);
   will-change: background-position;
@@ -2594,9 +2594,9 @@ body.enhanced.cybertron-bg .hero-wrapper {
   filter:grayscale(1) brightness(1.6) drop-shadow(0 0 70px currentColor);
   mix-blend-mode:screen;
 }
-.tf-autobots .tf-emblem-watermark { background-image:url('../img/autobots.png'); color:var(--auto-red); }
-.tf-decepticons .tf-emblem-watermark { background-image:url('../img/decepticons.png'); color:var(--decep-purple); }
-.tf-core .tf-emblem-watermark { background-image:url('../img/info.png'); opacity:.018; right:-6vw; }
+.tf-autobots .tf-emblem-watermark { background-image:url('../img/autobots.webp'); color:var(--auto-red); }
+.tf-decepticons .tf-emblem-watermark { background-image:url('../img/decepticons.webp'); color:var(--decep-purple); }
+.tf-core .tf-emblem-watermark { background-image:url('../img/info.webp'); opacity:.018; right:-6vw; }
 .tf-cybertron .tf-emblem-watermark { display:none; }
 
 .tf-status-readout {
@@ -3608,7 +3608,7 @@ body.enhanced.cybertron-bg .hero-title {
 body.enhanced.index-bg.cybertron-bg,
 body.enhanced.language-entry.cybertron-bg {
   background-color:#04080d !important;
-  background-image:url('../img/cybertron.png') !important;
+  background-image:url('../img/cybertron.webp') !important;
   background-position:center 50% !important;
   background-size:cover !important;
   background-repeat:no-repeat !important;
@@ -4586,3 +4586,20 @@ body.dossier-page {background:radial-gradient(ellipse at 68% 0%,rgb(var(--tint) 
   .os-heading-copy .os-actions {gap:7px}
   .os-heading-copy .os-actions a {padding-inline:9px;gap:6px}
 }
+
+
+/* Feedback stays with the chat on small screens. */
+#chatForm button[hidden],#retryAnswer[hidden] {display:none!important}
+#chatForm #stopAnswer {background:#27171d;color:#ffbcc4;border-color:#b45261;white-space:nowrap;box-shadow:none}
+.chat-feedback {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#chatNotice {flex:1 1 190px;color:#ffcf95;font:500 15px/1.35 var(--font-body);overflow-wrap:anywhere;margin-top:10px}
+#chatNotice:empty {display:none}
+#retryAnswer {color:#ffd191;border:1px solid #795833;background:#271c13;font:600 15px var(--font-body);border-radius:4px;padding:8px 10px;margin-top:10px}
+#retryAnswer:hover {border-color:#ffd191}
+#chatLog[aria-busy=true] article:last-child p:after {content:"";display:inline-block;width:6px;height:.91em;margin-left:4px;background:var(--tone);vertical-align:middle}
+#chatLog {overflow-anchor:none}
+#radio:has(#chatNotice:not(:empty)) #modelNote {display:none}
+#radio #mode {font-weight:600}
+#radio #mode[data-engine=online] {color:#87eafa}
+#radio #mode[data-engine=online]:before {content:"● ";font-size:10px}
+.cloud-offer #cloudState[data-connected=true] {color:#95edd3}

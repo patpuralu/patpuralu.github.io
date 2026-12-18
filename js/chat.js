@@ -115,8 +115,12 @@
     if(!list.length && /\b(proyectos|projects|todos|all|catalogo|catalogue|lista|list)\b/.test(q))list=projects.map((_,i)=>i);
     return list;
   }
+  const greeting=q=>/^(hola|holaa+|buenas|hey|hello|hi|buenos dias|buenas tardes|buenas noches|que tal|hello there)( optimus| megatron)?$/.test(normalize(q));
   function searchReply(query,ids,who){
     const q=normalize(query), prime=who==='optimus';
+    if(greeting(query))return prime?
+      t('¡Hola! Puedo enseñarte los proyectos del catálogo. ¿Empezamos con redes, Python o ESP32?','Hello! I can show you the catalogue. Shall we start with networks, Python or ESP32?'):
+      t('Saludos. Elige un proyecto del catálogo. Prueba HexTool, ASM Viewer o ShockwaveTR.','Greetings. Pick a catalogue project. Try HexTool, ASM Viewer or ShockwaveTR.');
     if(!ids.length)return prime
       ? t('Puedo buscar por proyecto o tecnología. Prueba «Python», «redes», «C++» o «todos».','I can search by project or technology. Try “Python”, “networks”, “C++” or “all”.')
       : t('No hay coincidencias. Elige un término concreto como «ASM», «OSINT» o «HexTool».','No matches. Pick a precise term like “ASM”, “OSINT” or “HexTool”.');
@@ -144,6 +148,8 @@
   let online=false,authenticating=false,request=null;
   function cloudMode(value){
     online=value;
+    $('mode').dataset.engine=value?'online':'catalogue';
+    state.dataset.connected=String(value);
     cloud?.clear();
     $('mode').textContent=value?cloudName:local;
     catalogue.setAttribute('aria-pressed',String(!value&&!base));
@@ -152,11 +158,11 @@
     connect.textContent=cloud?.connected()?t('Desconectar OpenRouter','Disconnect OpenRouter'):connectLabel;
   }
   function offline(){
-    stop();cloud?.disconnect();cloudMode(false);state.textContent='';check();
+    resetNotice();stop();cloud?.disconnect();cloudMode(false);state.textContent='';check();
   }
   catalogue.onclick=offline;
   connect.onclick=async()=>{
-    if(online){offline();return;}
+    resetNotice();if(online){offline();return;}
     connect.disabled=true;
     try{
       // Keep the draft in this tab across the OAuth redirect. Never send it automatically.
@@ -174,9 +180,11 @@
     lock(true);
     state.textContent=t('Comprobando autorización…','Checking authorization…');
     cloud.finish().then(()=>{
-      cloudMode(true);state.textContent='';
-    }).catch(()=>{
-      cloudMode(false);state.textContent=t('Autorización cancelada o caducada. Puedes volver a conectar.','Authorization cancelled or expired. You can reconnect.');
+      cloudMode(true);state.textContent=t('Cuenta conectada · Envía un mensaje para probar.','Account connected · Send a message to test.');
+    }).catch(error=>{
+      cloudMode(false);
+      const msg=['state','auth'].includes(error.message)?t('Autorización cancelada o caducada. Conecta en esta misma pestaña.','Authorization cancelled or expired. Connect in this tab.'):explain(error);
+      state.textContent=msg;notice.textContent=msg;
     }).finally(()=>{
       try{
         const saved=JSON.parse(sessionStorage.getItem(key+'.draft'));
@@ -208,7 +216,7 @@
   }
   if(!authenticating){cloudMode(false);check();}
   toggle.onclick=async()=>{
-    if(base||pending){offline();return;}
+    resetNotice();if(base||pending){offline();return;}
     if(online)offline();
     state.textContent='';
     connect.disabled=true;
@@ -232,14 +240,18 @@
       stop();note.textContent=t('No se pudo iniciar la IA. Sigue disponible el catálogo.','Could not start AI. The catalogue is still available.');
     }
   };
-  async function generate(who,query,signal){
+  async function generate(who,query,signal,onText,onRetry){
     const persona=who==='optimus'
       ? t('Optimus Prime. Orienta con calma y propone un primer paso útil.','Optimus Prime. Give calm guidance and suggest a useful first step.')
       : t('Megatron. Sé conciso, exigente y técnico. Destaca las diferencias sin insultar.','Megatron. Be succinct, exacting and technical. Highlight trade-offs without insults.');
     if(online){
       const instructions=t('Responde en español, en texto plano y en menos de 100 palabras. Eres guía del portfolio de patpuralu. Explica los proyectos usando solo estas fichas. Si falta información, dilo. No inventes enlaces ni estadísticas.',
         'Answer in plain English in under 100 words. Guide visitors through patpuralu’s portfolio. Use only the following project records. State when data is missing. Do not invent links or statistics.');
-      return cloud.ask([instructions,persona,projects.map(facts).join('\n')].join('\n\n'),query,signal);
+      const matches=lookup(query);
+      const subset=matches.length?matches.map(i=>projects[i]):projects;
+      const prompt=greeting(query)?[persona,t('Saluda brevemente en español e invita a explorar el portfolio de patpuralu.','Greet the user briefly in English and invite them to explore patpuralu’s portfolio.')]:
+        [instructions,persona,subset.map(facts).join('\n')];
+      return cloud.ask(prompt.join('\n\n'),query,signal,onText,onRetry);
     }
     const recent=history.slice(-7,-1).map(m=>people[m.by]+' — '+m.text.slice(0,480)).join('\n');
     const session=await base.clone();
@@ -253,38 +265,115 @@
     busy=value;$('send').disabled=value;toggle.disabled=value;
     connect.disabled=value||!!pending;catalogue.disabled=value;
     $('clearChat').disabled=authenticating;
+    $('stopAnswer').hidden=!value||authenticating;
+    $('send').hidden=value&&!authenticating;
+    channels.forEach(button=>button.disabled=value);
     document.querySelectorAll('#suggestions button').forEach(b=>b.disabled=value);
     log.setAttribute('aria-busy',String(value));
   }
-  async function ask(question){
+  const cancel=$('stopAnswer'), retry=$('retryAnswer'), notice=$('chatNotice');
+  let lastFailed=null;
+  function resetNotice(){
+    notice.textContent='';state.textContent='';retry.hidden=true;lastFailed=null;
+  }
+  function explain(error){
+    const why={
+      '400':t('Solicitud rechazada. Prueba con un mensaje más corto.','Request rejected. Try a shorter message.'),
+      '401':t('La sesión ha caducado. Vuelve a conectar.','Session expired. Connect again.'),
+      '402':t('OpenRouter ha restringido la cuenta. No se usará un modelo de pago.','Account restricted. No paid model will be used.'),
+      '403':t('Acceso denegado. Revisa los permisos y límites de la cuenta.','Access denied. Check account permissions and limits.'),
+      '404':t('No hay una ruta gratuita disponible. Prueba más tarde.','No free route is available. Try later.'),
+      '408':t('El proveedor ha agotado el tiempo de espera.','Provider timeout.'),
+      '429':t('Se ha alcanzado un límite de uso.','Rate limit reached.'),
+      '502':t('El proveedor no ha devuelto una respuesta válida.','Invalid provider response.'),
+      '503':t('No hay capacidad disponible en este momento.','No capacity available right now.'),
+      '504':t('El proveedor ha tardado demasiado.','The provider took too long.'),
+      'timeout':t('Se agotó el tiempo de espera.','The request timed out.'),
+      'privacy':t('Ningún modelo gratuito coincide con tus ajustes de privacidad.','No free model matches your privacy settings.'),
+      'network':t('No se pudo contactar con OpenRouter. Comprueba tu conexión.','Cannot reach OpenRouter. Check the connection.'),
+      'empty':t('El modelo terminó sin devolver texto.','The model returned no text.'),
+      'invalid':t('Respuesta ilegible del proveedor.','Unreadable provider response.'),
+      'refused':t('El proveedor ha rechazado el mensaje.','The provider declined this message.'),
+      'context':t('El contexto es demasiado largo. Abre otra conversación.','Context too long. Start another conversation.'),
+      'length':t('Se alcanzó el límite de salida.','The output limit was reached.'),
+      'interrupted':t('Se interrumpió la transmisión.','The answer was interrupted.')
+    };
+    const code=Object.hasOwn(why,error.message)?error.message:'network';
+    let msg='OpenRouter · '+code+' · '+why[code];
+    if(error.retryAfter>0)msg+=t(' Espera al menos ',' Wait at least ')+Math.ceil(error.retryAfter/1000)+' s.';
+    return msg;
+  }
+  cancel.onclick=()=>{
+    if(!request)return;
+    const job=request;request=null;job.abort();
+    job.progress.remove();lock(false);
+    if(!input.value)input.value=job.query;
+    notice.textContent=t('Envío cancelado.','Request cancelled.');
+  };
+  retry.onclick=()=>{
+    if(!lastFailed||busy||!online)return;
+    const {who,query}=lastFailed;
+    choose(who);ask(query,true);
+  };
+  async function ask(question,repeated=false){
     const query=question.trim().slice(0,700);
     if(!query||busy)return;
-    const who=active, ids=lookup(query);
-    record('user',query);input.value='';input.focus({preventScroll:true});
-    if(!base&&!online){record(who,searchReply(query,ids,who),ids,local);return;}
-    const remote=online;
-    if(remote)state.textContent='';
-    const task=new AbortController();request=task;lock(true);
-    const progress=element('p',people[who]+t(' está escribiendo…',' is typing…'));
-    log.append(progress);log.scrollTop=log.scrollHeight;
-    const timer=setTimeout(()=>task.abort(),45000);
+    resetNotice();
+    const who=active,ids=lookup(query),remote=online;
+    record('user',query);
+    if(!repeated)input.value='';
+    input.focus({preventScroll:true});
+    if(!base&&!remote){record(who,searchReply(query,ids,who),ids,local);return;}
+    const task=new AbortController();request=task;task.query=query;lock(true);
+    const progress=task.progress=element('article','');
+    progress.dataset.by=who;
+    const pendingLabel=element('b',people[who]+' / '+(remote?cloudName:ai));
+    const reply=element('p',t('Esperando respuesta…','Waiting for an answer…'));
+    progress.append(pendingLabel,reply);log.append(progress);log.scrollTop=log.scrollHeight;
+    let partial='',timedOut=false,lastFrame=0;
+    const timer=setTimeout(()=>{timedOut=true;task.abort();},remote?90000:45000);
+    const slow=setTimeout(()=>{
+      if(request===task && !partial)reply.textContent=t('El modelo sigue procesando el mensaje…','The model is still processing the message…');
+    },12000);
+    function onText(value){
+      if(request!==task || task.signal.aborted)return;
+      partial=value;
+      if(Date.now()-lastFrame<60)return;
+      lastFrame=Date.now();
+      const bottom=log.scrollHeight-log.scrollTop-log.clientHeight<80;
+      reply.textContent=value;
+      if(bottom)log.scrollTop=log.scrollHeight;
+    }
+    function onRetry(){
+      if(request!==task)return;
+      clearTimeout(slow);
+      reply.textContent=t('Sin texto útil. Segundo y último intento con OpenRouter Free…','No usable text. One last try with OpenRouter Free…');
+    }
     try{
-      const answer=await generate(who,query,task.signal);
-      if(!answer)throw Error('Empty answer');
-      if(request===task)record(who,answer.slice(0,4000),ids,remote?cloudName:ai);
-    }catch(error){
+      const answer=await generate(who,query,task.signal,onText,onRetry);
+      if(!answer)throw Error('empty');
       if(request===task){
-        if(remote){
-          if(['401','403'].includes(error.message))offline();
-          state.textContent=error.message==='429' ? t('Límite de uso alcanzado. Responde el catálogo.','Rate limit reached. Showing catalogue results.') :
-            t('Sin respuesta en línea. Se ha usado el catálogo.','No online answer. Showing catalogue results.');
-        }else{
-        stop();note.textContent=t('La IA no respondió. Se ha usado el catálogo.','The AI did not respond. Showing catalogue results.');
-        }
-        record(who,searchReply(query,ids,who),ids,local);
+        if(remote)state.dataset.connected='true';
+        record(who,answer.slice(0,6000),ids,remote?cloudName:ai);
       }
+    }catch(error){
+      if(request!==task)return;
+      if(remote){
+        if(timedOut)error=Error('timeout');
+        if(error.message==='401')offline();
+        const message=explain(error);
+        notice.textContent=message;
+        state.dataset.connected='false';state.textContent=t('Consulta el aviso del chat.','See the notice in chat.');
+        if(online && !['refused','privacy','402','403','context'].includes(error.message)){
+          lastFailed={who,query};retry.hidden=false;
+        }
+      }else{
+        stop();notice.textContent=t('La IA local no respondió.','Local AI did not respond.');
+      }
+      if(partial)record(who,partial,ids,(remote?cloudName:ai)+t(' · Incompleta',' · Incomplete'));
+      else record(who,searchReply(query,ids,who),ids,local);
     }finally{
-      clearTimeout(timer);progress.remove();
+      clearTimeout(timer);clearTimeout(slow);progress.remove();
       if(request===task){request=null;lock(false);log.scrollTop=log.scrollHeight;}
     }
   }
@@ -292,6 +381,6 @@
   document.querySelectorAll('#suggestions button').forEach(btn=>btn.onclick=()=>ask(btn.textContent));
   $('clearChat').onclick=()=>{
     try{sessionStorage.removeItem(key+'.draft');}catch{}
-    cloud?.clear();request?.abort();request=null;lock(false);history=[];input.value='';choose(active);
+    resetNotice();cloud?.clear();request?.abort();request=null;lock(false);history=[];input.value='';choose(active);
   };
 })();

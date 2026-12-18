@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <title>CYBERTRON OS // Command Center</title>
-  <link rel="icon" type="image/png" href="../img/cybertron.png">
-  <link rel="stylesheet" href="../css/style.css?v=8">
+  <link rel="icon" type="image/png" href="../img/cybertron-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="../css/style.css?v=9">
 </head>
 <body class="cybertron-bg cyber-os-page">
   <div class="os-boot" id="osBoot" aria-label="System startup">
@@ -18,7 +20,7 @@
     <button type="button" id="skipBoot">SKIP SEQUENCE</button>
   </div>
 
-  <audio id="bgm" loop>
+  <audio id="bgm" preload="none" loop>
     <source src="../mp3/transformers-theme.mp3" type="audio/mpeg">
   </audio>
 
@@ -108,19 +110,19 @@
     <section class="os-module-grid">
       <a href="autobots-en.html" class="os-module autobots-module">
         <div class="os-module-top"><span>01 / AUTOBOTS</span><span class="os-module-symbol">◈</span></div>
-        <img src="../img/autobots.png" alt="Autobots insignia">
+        <img decoding="async" src="../img/autobots.webp" alt="Autobots insignia">
         <h2>AUTOBOTS</h2><p>Tools, automation and hardware. Technology built to solve real-world problems.</p>
         <div class="os-module-bottom"><span>4 PROJECTS</span><b>ACCESS MODULE ↗</b></div>
       </a>
       <a href="decepticons-en.html" class="os-module decepticons-module">
         <div class="os-module-top"><span>02 / DECEPTICONS</span><span class="os-module-symbol">⬡</span></div>
-        <img src="../img/decepticons.png" alt="Decepticons insignia">
+        <img decoding="async" src="../img/decepticons.webp" alt="Decepticons insignia">
         <h2>DECEPTICONS</h2><p>Low-level, ASM, binaries and C. Direct exploration of hardware and software.</p>
         <div class="os-module-bottom"><span>3 PROJECTS</span><b>ACCESS MODULE ↗</b></div>
       </a>
       <a href="about-en.html" class="os-module profile-module">
         <div class="os-module-top"><span>03 / IDENTITY</span><span class="os-module-symbol">⌘</span></div>
-        <img src="../img/info.png" alt="Developer profile">
+        <img decoding="async" src="../img/info.webp" alt="Developer profile">
         <h2>ABOUT ME</h2><p>Profile, tools, skills and background.</p>
         <div class="os-module-bottom"><span>PATPUR<em>ALU</em></span><b>VIEW PROFILE ↗</b></div>
       </a>
@@ -131,8 +133,8 @@
       <div class="intel-grid">
         <article id="radio" data-active="optimus" aria-label="Project chat">
           <div class="channel-row">
-            <button type="button" data-channel="optimus" aria-pressed="true"><img src="../img/autobots.png" alt="">Optimus<span> Prime</span></button>
-            <button type="button" data-channel="megatron" aria-pressed="false"><img src="../img/decepticons.png" alt="">Megatron</button>
+            <button type="button" data-channel="optimus" aria-pressed="true"><img decoding="async" src="../img/autobots.webp" alt="">Optimus<span> Prime</span></button>
+            <button type="button" data-channel="megatron" aria-pressed="false"><img decoding="async" src="../img/decepticons.webp" alt="">Megatron</button>
           </div>
           <div class="radio-info"><span id="mode">Catalogue</span>
             <a class="mode-shortcut" href="#modeTitle">AI options ↓</a>
@@ -147,7 +149,12 @@
           <form id="chatForm">
             <input id="ask" type="text" maxlength="700" autocomplete="off" required aria-label="Ask about my projects" placeholder="Ask about my projects…">
             <button type="submit" id="send">Send ↑</button>
+            <button type="button" id="stopAnswer" hidden>Stop ■</button>
           </form>
+          <div class="chat-feedback">
+            <p id="chatNotice" role="status"></p>
+            <button type="button" id="retryAnswer" hidden>Retry ↻</button>
+          </div>
           <p id="modelNote" role="status"></p>
         </article>
         <aside class="ai-options" aria-labelledby="modeTitle">
@@ -155,7 +162,7 @@
           <div class="cloud-offer">
             <div class="cloud-label"><strong>OpenRouter Free</strong><span>ONLINE</span></div>
             <p>Use your account and available free models. Usage limits apply.</p>
-            <p>OpenRouter and its provider receive public project details and messages sent in this mode. Local history stays on your device.</p>
+            <p>OpenRouter and its provider receive messages sent in this mode and relevant public project details. Temporary failures may trigger one retry. Local history stays on your device.</p>
             <button type="button" id="connectCloud">Connect OpenRouter ↗</button>
             <p id="cloudState" role="status"></p>
             <details><summary>Permissions and privacy</summary>
@@ -327,10 +334,10 @@
     "version": null
   }
 ]</script>
-  <script src="../js/online.js"></script>
-  <script src="../js/chat.js"></script>
-  <script src="../js/analytics.js?v=8"></script>
-  <script src="../js/script.js?v=8"></script>
-  <script src="../js/orbit.js?v=8"></script>
+  <script src="../js/online.js?v=9"></script>
+  <script src="../js/chat.js?v=9"></script>
+  <script src="../js/analytics.js?v=9"></script>
+  <script src="../js/script.js?v=9"></script>
+  <script src="../js/orbit.js?v=9"></script>
 </body>
 </html>
