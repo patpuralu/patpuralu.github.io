@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
   <title>CYBERTRON OS // Command Center</title>
   <link rel="icon" type="image/png" href="../img/cybertron.png">
   <link rel="stylesheet" href="../css/style.css">
@@ -42,11 +43,19 @@
       <div class="os-heading-copy">
         <p class="os-eyebrow">PATPURALU &nbsp; / &nbsp; DEVELOPER PORTFOLIO</p>
         <h1>CYBERTRON<span>OS</span></h1>
-        <p class="os-subtitle">Seven projects. Two factions.</p>
         <p class="os-intro">Explore my networking, hardware and software projects. Optimus and Megatron can help you choose where to start.</p>
         <div class="os-actions">
           <a href="#modules">View projects <span>↓</span></a>
-          <a href="#comms">Open chat <span>↗</span></a>
+          <a href="#comms">AI chat <span>↗</span></a>
+        </div>
+        <div class="os-quick">
+          <button type="button" id="openSaved">★ Favorites <b id="savedCount">0</b></button>
+          <label for="quality">Performance</label>
+          <select id="quality">
+            <option value="auto">Auto</option>
+            <option value="lite">Lite</option>
+            <option value="full">Quality</option>
+          </select>
         </div>
       </div>
       <div class="orbit-slot">
@@ -67,6 +76,13 @@
       <dialog id="observatory" aria-label="Cybertron 3D"></dialog>
     </header>
 
+    <dialog id="savedPanel" aria-labelledby="savedTitle">
+      <div class="saved-top"><h2 id="savedTitle">My favorites</h2>
+      <form method="dialog"><button aria-label="Close">×</button></form></div>
+      <p>Select the star on a project card to save it in this browser.</p>
+      <ul id="savedList"></ul>
+      <div class="saved-nav"><a href="autobots-en.html">Autobots ↗</a><a href="decepticons-en.html">Decepticons ↗</a></div>
+    </dialog>
     <div id="modules" class="os-section-head"><span>SELECT MODULE</span><span>01 — 03</span></div>
     <section class="os-module-grid">
       <a href="autobots-en.html" class="os-module autobots-module">
@@ -90,7 +106,7 @@
     </section>
 
     <section class="cyber-intel" id="comms" tabindex="-1" aria-labelledby="intelTitle">
-      <div class="os-section-head"><span id="intelTitle">COMMUNICATIONS</span><span>04 — 05</span></div>
+      <div class="os-section-head"><span id="intelTitle">AI CHAT</span><span>04 / COMMS</span></div>
       <div class="intel-grid">
         <article id="radio" data-active="optimus" aria-label="Project chat">
           <div class="channel-row">
@@ -98,7 +114,7 @@
             <button type="button" data-channel="megatron" aria-pressed="false"><img src="../img/decepticons.png" alt="">Megatron</button>
           </div>
           <div class="radio-info"><span id="mode">Catalogue</span>
-            <button type="button" id="activate" hidden>Enable local AI</button>
+            <a class="mode-shortcut" href="#modeTitle">AI options ↓</a>
             <button type="button" id="clearChat">Clear chat</button>
           </div>
           <div id="chatLog" role="log" tabindex="0" aria-live="polite" aria-label="Conversation"></div>
@@ -111,8 +127,32 @@
             <input id="ask" type="text" maxlength="700" autocomplete="off" required aria-label="Ask about my projects" placeholder="Ask about my projects…">
             <button type="submit" id="send">Send ↑</button>
           </form>
-          <p id="modelNote" role="status">The catalogue searches all seven projects. History stays in this tab.</p>
+          <p id="modelNote" role="status"></p>
         </article>
+        <aside class="ai-options" aria-labelledby="modeTitle">
+          <h2 id="modeTitle">Choose a chat mode</h2>
+          <div class="cloud-offer">
+            <div class="cloud-label"><strong>OpenRouter Free</strong><span>ONLINE</span></div>
+            <p>Use your account and available free models. Usage limits apply.</p>
+            <p>OpenRouter and its provider receive public project details and messages sent in this mode. Local history stays on your device.</p>
+            <button type="button" id="connectCloud">Connect OpenRouter ↗</button>
+            <p id="cloudState" role="status"></p>
+            <details><summary>Permissions and privacy</summary>
+              <p>Authorization creates a key on your account. The suggested expiry is one hour. This site keeps it in memory until you leave or reload. Revoke it in <a href="https://openrouter.ai/keys" rel="noopener noreferrer" target="_blank">OpenRouter ↗</a>.</p>
+            </details>
+          </div>
+          <button type="button" id="activate" hidden>Enable local AI</button>
+          <button type="button" id="catalogMode">Catalogue · No account</button>
+        </aside>
+      </div>
+    </section>
+    <div class="os-section-head system-heading"><span>SYSTEM</span><span>05 / SYS</span></div>
+    <section class="os-lower-grid" id="terminal">
+      <div class="os-terminal-panel">
+        <div class="os-panel-title"><span><i></i>CYBERTRON TERMINAL</span><span>TTY://CYBERTRON</span></div>
+        <div class="os-terminal-output" id="osTerminalOutput" aria-live="polite"><p class="terminal-muted">PATPURALU // CYBERTRON OS</p><p>Type help for commands or hint to uncover secrets.</p></div>
+        <form class="os-terminal-form" id="osTerminalForm"><label for="osCommand">root@cybertron:~$</label><input maxlength="140" id="osCommand" autocomplete="off" spellcheck="false" placeholder="Type help to inspect available commands..."><button type="submit">EXECUTE</button></form>
+      </div>
         <article class="intel-stats-panel" id="githubTelemetry">
           <div class="os-panel-title"><span><i></i> TELEMETRY // GITHUB</span><span id="githubState">CONNECTING...</span></div>
           <div class="telemetry-profile"><span class="telemetry-avatar">P</span><div><strong>PATPUR<em>ALU</em></strong><small>PUBLIC DEVELOPER PROFILE</small></div><a href="https://github.com/patpuralu" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub">↗</a></div>
@@ -124,21 +164,8 @@
           <button class="telemetry-refresh" id="refreshGithub" type="button">⟳ REFRESH TELEMETRY</button>
           <p class="telemetry-note" id="githubNote">Data is retrieved from the public GitHub API.</p>
         </article>
-      </div>
     </section>
-    <section class="os-lower-grid">
-      <div class="os-terminal-panel">
-        <div class="os-panel-title"><span><i></i>CYBERTRON TERMINAL</span><span>TTY://CYBERTRON</span></div>
-        <div class="os-terminal-output" id="osTerminalOutput" aria-live="polite"><p class="terminal-muted">PATPUR<em>ALU</em> SYSTEM TERMINAL [VERSION 2.7]</p><p>Commands: help, autobots, decepticons, about, github, chat, clear, status</p></div>
-        <form class="os-terminal-form" id="osTerminalForm"><label for="osCommand">root@cybertron:~$</label><input id="osCommand" autocomplete="off" spellcheck="false" placeholder="Type help to inspect available commands..."><button type="submit">EXECUTE</button></form>
-      </div>
-      <div class="os-archive-panel">
-        <div class="os-panel-title"><span>▣ CLASSIFIED FILES</span><span>ARCHIVE // PUBLIC</span></div>
-        <div class="os-archive-icon">▤</div><h2>CLASSIFIED FILES</h2><p>Technical records and developer documentation.</p>
-        <a href="about-en.html">OPEN ARCHIVES <b>↗</b></a>
-      </div>
-    </section>
-    <footer class="os-footer"><span>LOCAL INTERFACE · DEVELOPER PORTFOLIO</span><span>© PATPUR<em>ALU</em> · TRANSFORMERS UNIVERSE</span></footer>
+    <footer class="os-footer"><a href="about-en.html">DEVELOPER ARCHIVES ↗</a><span>LOCAL INTERFACE · DEVELOPER PORTFOLIO</span><span>© PATPUR<em>ALU</em> · TRANSFORMERS UNIVERSE</span></footer>
   </main>
 
   <script id="catalogue" type="application/json">[
@@ -234,6 +261,7 @@
     "version": null
   }
 ]</script>
+  <script src="../js/online.js"></script>
   <script src="../js/chat.js"></script>
   <script src="../js/script.js"></script>
   <script src="../js/orbit.js"></script>

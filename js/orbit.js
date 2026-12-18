@@ -9,7 +9,9 @@
   const home = stage.parentElement;
   const initial = {yaw: -1.02, pitch: .18, zoom: 1};
   let view = {...initial}, spin = !motion.matches, frame, last, visible = true, drag;
-  let paint, renderer;
+  let paint, renderer, loading, still=false;
+  const light=()=>document.documentElement.dataset?.quality==='lite';
+  const full=()=>document.documentElement.dataset?.quality==='full';
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const vertex = `#version 300 es
     layout(location=0) in vec3 position;
@@ -137,8 +139,8 @@
     };
   }
   function draw(){
-    if(!paint)return;
-    const dpr=Math.min(devicePixelRatio||1,2,1600/Math.max(1,canvas.clientWidth),1200/Math.max(1,canvas.clientHeight));
+    if(!paint||still)return;
+    const dpr=Math.min(devicePixelRatio||1,full()?2:1.25,1600/Math.max(1,canvas.clientWidth),1200/Math.max(1,canvas.clientHeight));
     const w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);
     if(!w||!h)return;
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
@@ -147,7 +149,7 @@
     $('heading').textContent=String(angle).padStart(3,'0')+'°';
   }
   function tick(now){
-    if(!last||now-last>=32){
+    if(!last||now-last>=(full()?32:48)){
       if(last)view.yaw+=Math.min(now-last,80)*.00011;
       last=now;draw();
     }
@@ -157,7 +159,7 @@
     cancelAnimationFrame(frame);last=0;
     $('play').textContent=spin?'Ⅱ':'▶';
     $('play').ariaLabel=spin?(es?'Pausar giro':'Pause rotation'):(es?'Iniciar giro':'Start rotation');
-    if(paint && visible && spin && !drag && !document.hidden)frame=requestAnimationFrame(tick);
+    if(!still && paint && visible && spin && !drag && !document.hidden)frame=requestAnimationFrame(tick);
   }
   function adjust(x,y,z=0){
     view.yaw+=x;view.pitch=clamp(view.pitch+y,-1.55,1.55);
@@ -195,6 +197,10 @@
     paint=null;sync();stage.classList.remove('rendered');$('orbitState').textContent=es?'Vista previa':'Preview';
   }
   async function load(){
+    if(loading||still)return;
+    const task=new AbortController();loading=task;
+    $('orbitState').disabled=true;
+    $('orbitState').textContent=es?'Cargando 3D…':'Loading 3D…';
     try{
       renderer=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
       if(location.protocol==='file:'){
@@ -203,17 +209,32 @@
         return;
       }
       if(!renderer)return fallback();
-      const response=await fetch('../assets/cybertron.glb');
+      const response=await fetch('../assets/cybertron.glb',{signal:task.signal});
       if(!response.ok)throw Error('GLB '+response.status);
       paint=await build(renderer,await response.arrayBuffer());
-      stage.classList.add('rendered');draw();sync();
-    }catch(error){console.warn('Cybertron',error);fallback();}
+      if(!still){stage.classList.add('rendered');draw();sync();}
+    }catch(error){
+      if(!task.signal.aborted){console.warn('Cybertron',error);fallback();}
+    }finally{
+      loading=null;
+      if(task.signal.aborted&&!still&&!paint)load();
+    }
   }
   canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();fallback();});
   canvas.addEventListener('webglcontextrestored',load);
-  if(navigator.connection?.saveData){
-    $('orbitState').textContent=es?'Cargar 3D · 11 MB':'Load 3D · 11 MB';
-    $('orbitState').disabled=false;
-    $('orbitState').onclick=()=>{$('orbitState').disabled=true;$('orbitState').textContent='…';load();};
-  }else load();
+  function applyQuality(){
+    still=light();
+    if(still){
+      if(dialog.open)dialog.close();
+      loading?.abort();sync();
+      stage.classList.remove('rendered');
+      $('orbitState').textContent=es?'Activar 3D · 11 MB':'Enable 3D · 11 MB';
+      $('orbitState').disabled=false;
+      $('orbitState').onclick=()=>cyberPrefs.setQuality('full');
+    }else if(paint){
+      stage.classList.add('rendered');draw();sync();
+    }else load();
+  }
+  document.addEventListener('os:quality',applyQuality);
+  applyQuality();
 })();

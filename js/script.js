@@ -1,3 +1,86 @@
+/* Shared settings for both languages. Only preference values and project IDs persist. */
+const cyberPrefs = (() => {
+  'use strict';
+  const es=document.documentElement.lang==='es', t=(a,b)=>es?a:b;
+  const starKey='cybertron.saved.v1',qualityKey='cybertron.quality.v1';
+  const levels=['auto','lite','full'];
+  const $=id=>document.getElementById(id);
+  const projects=JSON.parse($('catalogue')?.textContent||'[]');
+  const id=name=>name.toLowerCase().replace(/[^a-z0-9]/g,'');
+  function read(k){try{return localStorage.getItem(k);}catch{return null;}}
+  function store(k,value){
+    try{localStorage.setItem(k,value);}
+    catch{
+      let alert=$('prefWarning');
+      if(!alert){
+        alert=document.createElement('p');alert.id='prefWarning';alert.setAttribute('role','status');
+        ($('modules')||document.querySelector('.project-tools')||document.body).before(alert);
+      }
+      alert.textContent=t('El navegador solo conserva estos cambios hasta recargar.','These changes will only last until you reload.');
+    }
+  }
+  function saved(){
+    try{
+      const data=JSON.parse(read(starKey));
+      if(Array.isArray(data))return new Set(data.filter(x=>typeof x==='string'));
+    }catch{}
+    return new Set();
+  }
+  let stars=saved(), quality='auto';
+  const has=name=>stars.has(id(name));
+  const favorites=()=>projects.filter(p=>has(p.name));
+  const lite=()=>quality==='lite'||(quality==='auto'&&(
+    navigator.connection?.saveData||(navigator.deviceMemory||8)<=4||
+    (navigator.hardwareConcurrency||8)<=4||matchMedia('(prefers-reduced-motion: reduce)').matches));
+  function setQuality(level,save=true){
+    if(!levels.includes(level))return;
+    quality=level;
+    if(save)store(qualityKey,quality);
+    document.documentElement.dataset.quality=lite()?'lite':quality;
+    if($('quality'))$('quality').value=quality;
+    document.dispatchEvent(new CustomEvent('os:quality'));
+  }
+  setQuality(levels.includes(read(qualityKey))?read(qualityKey):'auto',false);
+  if($('quality'))$('quality').onchange=e=>setQuality(e.target.value);
+  const panel=$('savedPanel');
+  const pages={wifipanelesp32:'wifi-panel-esp32',ibicewatchdog:'ibice-watchdog',shockwavetr:'shockwavetr',asmviewer:'asmviewer',hextool:'hextool'};
+  function renderSaved(){
+    if(!panel)return;
+    const records=favorites();
+    $('savedCount').textContent=String(records.length);
+    const list=$('savedList');list.replaceChildren();
+    for(const p of records){
+      const row=document.createElement('li'),link=document.createElement('a'),remove=document.createElement('button');
+      const page=pages[id(p.name)];
+      link.textContent=p.name+' ↗';
+      link.href=page?'proyectos/'+page+'.html':p.repo?'https://github.com/patpuralu/'+encodeURIComponent(p.repo):'https://titanfallnexus.github.io';
+      if(!page){link.target='_blank';link.rel='noopener noreferrer';}
+      remove.type='button';remove.textContent='★';
+      remove.setAttribute('aria-label',t('Quitar de favoritos · ','Remove favorite · ')+p.name);
+      remove.onclick=()=>{toggle(p.name);(list.querySelector('button')||panel.querySelector('button')).focus();};
+      row.dataset.side=p.side;row.append(link,remove);list.append(row);
+    }
+  }
+  function refresh(){renderSaved();document.dispatchEvent(new CustomEvent('os:saved'));}
+  function toggle(name){
+    if(has(name))stars.delete(id(name));else stars.add(id(name));
+    store(starKey,JSON.stringify([...stars]));refresh();
+  }
+  function open(){if(panel&&!panel.open){renderSaved();panel.showModal();}}
+  if(panel){
+    renderSaved();$('openSaved').onclick=open;
+    panel.addEventListener('click',e=>{if(e.target===panel)panel.close();});
+  }
+  window.addEventListener('storage',e=>{
+    if(!e.key||e.key===starKey){stars=saved();refresh();}
+    if(!e.key||e.key===qualityKey)setQuality(e.newValue||'auto',false);
+  });
+  window.addEventListener('pageshow',e=>{
+    if(e.persisted){stars=saved();refresh();setQuality(read(qualityKey)||'auto',false);}
+  });
+  return {has,toggle,open,projects,favorites,lite,setQuality,level:()=>quality};
+})();
+
 /* PATPURALU // interaction layer*/
 
 (() => {
@@ -197,7 +280,13 @@
       }, { passive: true });
     }
 
+    let animation=0,previous=0;
     const draw = time => {
+      if(cyberPrefs.lite()||document.hidden)return;
+      if(time-previous<(cyberPrefs.level()==='full'?16:40)){
+        animation=requestAnimationFrame(draw);return;
+      }
+      previous=time;
       ctx.clearRect(0, 0, W, H);
       const grid = 112;
       const buckets = new Map();
@@ -266,10 +355,16 @@
         }
       }
 
-      requestAnimationFrame(draw);
+      animation=requestAnimationFrame(draw);
     };
 
-    requestAnimationFrame(draw);
+    const resume=()=>{
+      cancelAnimationFrame(animation);
+      if(!cyberPrefs.lite()&&!document.hidden)animation=requestAnimationFrame(draw);
+    };
+    document.addEventListener('visibilitychange',resume);
+    document.addEventListener('os:quality',resume);
+    resume();
   }
 
   /* -------------------- HOMEPAGE EXTRAS -------------------- */
@@ -283,6 +378,12 @@
       if (!video) return;
 
       const body = document.body;
+      if(cyberPrefs.lite()){
+        const mobileSource=video.querySelector('source[media]');
+        if(mobileSource && mobileSource.src && window.innerWidth>700){
+          video.src=mobileSource.src;
+        }
+      }
       body.classList.add('faction-intro-locked');
       video.muted = true;
       video.defaultMuted = true;
@@ -528,6 +629,7 @@
       };
 
       card.addEventListener('pointermove', e => {
+        if(cyberPrefs.lite())return;
         const r = card.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width;
         const y = (e.clientY - r.top) / r.height;
@@ -551,6 +653,7 @@
       if (btn.dataset.microReady) return;
       btn.dataset.microReady = '1';
       btn.addEventListener('pointermove', e => {
+        if(cyberPrefs.lite())return;
         const r = btn.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width - 0.5;
         const y = (e.clientY - r.top) / r.height - 0.5;
@@ -1050,6 +1153,39 @@
       }
     });
 
+    let favoritesOnly=false;
+    const favoriteFilter=document.createElement('button');
+    favoriteFilter.className='favorite-filter';
+    favoriteFilter.type='button';
+    favoriteFilter.setAttribute('aria-pressed','false');
+    $('.project-tools-meta',toolbar).prepend(favoriteFilter);
+    const stars=cards.map(card=>{
+      const title=$('.project-title',card),name=title.textContent.trim();
+      const row=document.createElement('div'),button=document.createElement('button');
+      row.className='favorite-row';button.className='save-project';button.type='button';
+      title.before(row);row.append(title,button);
+      button.onclick=()=>cyberPrefs.toggle(name);
+      return {name,button,card};
+    });
+    function updateStars(){
+      let total=0;
+      for(const {name,button,card} of stars){
+        const saved=cyberPrefs.has(name);
+        card.dataset.saved=String(saved);
+        if(saved)total++;
+        button.textContent=saved?'★':'☆';
+        button.setAttribute('aria-pressed',String(saved));
+        button.title=(saved?(lang?'Remove favorite':'Quitar de favoritos'):(lang?'Save favorite':'Añadir a favoritos'))+' · '+name;
+        button.setAttribute('aria-label',button.title);
+      }
+      favoriteFilter.textContent='★ '+(lang?'Favorites':'Favoritos')+' ('+total+')';
+    }
+    updateStars();
+    favoriteFilter.onclick=()=>{
+      favoritesOnly=!favoritesOnly;
+      favoriteFilter.setAttribute('aria-pressed',String(favoritesOnly));applyFilters();
+    };
+    document.addEventListener('os:saved',()=>{updateStars();applyFilters();});
     const applyFilters = () => {
       const term = search.value.trim().toLocaleLowerCase();
       const category = categorySelect.value;
@@ -1057,7 +1193,7 @@
       const status = statusSelect.value;
       let visible = 0;
       cards.forEach(card => {
-        const show = (!term || card.dataset.search.includes(term)) && (!category || card.dataset.category === category) && (!technology || card.dataset.technologies.split('|').includes(technology)) && (!status || card.dataset.status === status);
+        const show = (!favoritesOnly || card.dataset.saved === 'true') && (!term || card.dataset.search.includes(term)) && (!category || card.dataset.category === category) && (!technology || card.dataset.technologies.split('|').includes(technology)) && (!status || card.dataset.status === status);
         card.hidden = !show;
         if (show) visible++;
       });
@@ -1065,6 +1201,7 @@
       let empty = $('.project-empty-state', grid.parentNode);
       if (!visible) {
         if (!empty) { empty = document.createElement('p'); empty.className = 'project-empty-state'; empty.textContent = t.noResults; grid.insertAdjacentElement('afterend', empty); }
+        empty.textContent=favoritesOnly?(lang?'No saved projects match. Turn off Favorites to see all.':'Sin favoritos que coincidan. Desactiva Favoritos para ver todos.'):t.noResults;
         empty.hidden = false;
       } else if (empty) empty.hidden = true;
     };
@@ -1169,7 +1306,7 @@
 (() => {
   'use strict';
   const boot = document.getElementById('osBoot');
-  if (boot && location.hash === '#comms') boot.remove();
+  if (boot && (location.hash === '#comms'||cyberPrefs.lite())) boot.remove();
   else if (boot) {
     const finish = () => { boot.classList.add('done'); window.setTimeout(() => boot.remove(), 750); };
     document.getElementById('skipBoot')?.addEventListener('click', finish);
@@ -1184,20 +1321,84 @@
   const routes = lang === 'es'
     ? {autobots:'autobots-es.html',decepticons:'decepticons-es.html',about:'about-es.html'}
     : {autobots:'autobots-en.html',decepticons:'decepticons-en.html',about:'about-en.html'};
-  const messages = lang === 'es'
-    ? {help:'Comandos: help, autobots, decepticons, about, github, chat, clear, status',status:'INTERFAZ LOCAL ACTIVA · 3 MÓDULOS DISPONIBLES',github:'Abriendo el repositorio del desarrollador...',unknown:'Comando no reconocido. Escribe help para ver las opciones.',go:'Abriendo módulo: '}
-    : {help:'Commands: help, autobots, decepticons, about, github, chat, clear, status',status:'LOCAL INTERFACE ACTIVE · 3 MODULES AVAILABLE',github:'Opening developer repository...',unknown:'Unknown command. Type help to see available options.',go:'Opening module: '};
-  function line(text, cls='terminal-result') { const p=document.createElement('p'); p.className=cls; p.textContent=text; output.appendChild(p); output.scrollTop=output.scrollHeight; }
-  form.addEventListener('submit', event => {
-    event.preventDefault(); const command=input.value.trim().toLowerCase(); if(!command)return;
-    line(`root@cybertron:~$ ${command}`,'terminal-command'); input.value='';
-    if(command==='chat'){document.getElementById('ask').focus();return;}
-    if(command==='clear'){ output.replaceChildren(); return; }
-    if(command==='help'){line(messages.help);return;}
-    if(command==='status'){line(messages.status);return;}
-    if(command==='github'){line(messages.github);window.open('https://github.com/patpuralu','_blank','noopener');return;}
-    if(Object.hasOwn(routes,command)){line(messages.go+command.toUpperCase());window.location.href=routes[command];return;}
-    line(messages.unknown);
+  const es=lang==='es',t=(a,b)=>es?a:b;
+  const commands=['help','projects','search','favorites','chat','optimus','megatron','autobots','decepticons','about','github','planet','quality','status','hint','clear'];
+  const recall=[], found=new Set();
+  let cursor=0,draft='';
+  const hints=[
+    t('El combustible de Cybertron. E _ E _ G _ N','Cybertron’s fuel. E _ E _ G _ N'),
+    t('El cubo. A L L _ P A R K','The cube. A L L _ P A R K'),
+    t('El origen de la inteligencia. V E C T O R  S I G M A','The source of intelligence. V E C T O R  S I G M A')
+  ];
+  function line(text,cls='terminal-result'){
+    const p=document.createElement('p');p.className=cls;p.textContent=text;output.append(p);
+    if(output.childElementCount>100)output.firstElementChild.remove();
+    output.scrollTop=output.scrollHeight;
+  }
+  function secret(code,index,label){
+    found.add(index);
+    line('◈ '+code.toUpperCase()+' · '+found.size+'/3 · '+label,'secret-result');
+    if(found.size===3)line(t('Archivo completo. Código de acceso concedido · 03/03','Archive complete. Access granted · 03/03'),'secret-result');
+  }
+  input.addEventListener('keydown',e=>{
+    if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+      e.preventDefault();
+      if(cursor===recall.length)draft=input.value;
+      cursor=Math.max(0,Math.min(recall.length,cursor+(e.key==='ArrowUp'?-1:1)));
+      input.value=recall[cursor]??draft;
+    }else if(e.key==='Tab'&&!e.shiftKey&&input.value.trim()){
+      const matches=commands.filter(c=>c.startsWith(input.value.trim().toLowerCase()));
+      if(matches.length===1&&matches[0]!==input.value){e.preventDefault();input.value=matches[0];}
+      else if(matches.length>1)line(matches.join('  '));
+    }
+  });
+  function focusChat(name){
+    if(name!=='chat')document.querySelector('[data-channel="'+name+'"]')?.click();
+    document.getElementById('comms').scrollIntoView({block:'start'});
+    document.getElementById('ask').focus({preventScroll:true});
+  }
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    const raw=input.value.trim().slice(0,140);if(!raw)return;
+    input.value='';recall.push(raw);if(recall.length>30)recall.shift();cursor=recall.length;draft='';
+    line('root@cybertron:~$ '+raw,'terminal-command');
+    const [cmd,...args]=raw.toLowerCase().split(/\s+/), arg=args.join(' ');
+    const prefs=cyberPrefs;
+    if(Object.hasOwn(routes,cmd)){location.href=routes[cmd];return;}
+    switch(cmd){
+      case 'clear':output.replaceChildren();break;
+      case 'help':
+        line(commands.join('  '));
+        line(t('Ejemplos · search python · quality lite · ↑ ↓ historial · Tab completa','Examples · search python · quality lite · ↑ ↓ history · Tab completes'));
+        break;
+      case 'status':line([document.getElementById('mode').textContent,prefs.level(),prefs.projects.length+t(' proyectos',' projects'),'★ '+prefs.favorites().length].join(' · '));break;
+      case 'projects':case 'search':{
+        const results=prefs.projects.filter(p=>[p.name,p.side,p.description,...p.tags].join(' ').toLowerCase().includes(arg));
+        if(!results.length)line(t('Sin resultados.','No matches.'));
+        for(const p of results)line((prefs.has(p.name)?'★ ':'› ')+p.name+' · '+p.tags.slice(0,3).join(' / '));
+        break;
+      }
+      case 'favorites':case 'favoritos':prefs.open();break;
+      case 'optimus':case 'megatron':case 'chat':focusChat(cmd);break;
+      case 'github':window.open('https://github.com/patpuralu','_blank','noopener,noreferrer');break;
+      case 'planet':
+        if(document.getElementById('orbit').classList.contains('rendered'))document.getElementById('expand').click();
+        else document.getElementById('orbit').scrollIntoView({block:'center'});
+        break;
+      case 'quality':
+        if(['auto','lite','full'].includes(arg))prefs.setQuality(arg);
+        line('quality [ auto | lite | full ] · '+prefs.level());break;
+      case 'hint':line(hints.find((_,i)=>!found.has(i))||t('Has descubierto todos los secretos.','All secrets found.'));break;
+      case 'energon':
+        document.body.classList.toggle('energized');
+        secret(cmd,0,t('Iluminación de la consola alternada','Console lighting toggled'));break;
+      case 'allspark':
+        secret(cmd,1,t('Frecuencia del núcleo · 440 THz. Prueba «vector sigma».','Core frequency · 440 THz. Try “vector sigma”.'));break;
+      case 'vector':case 'vector-sigma':
+        if(cmd==='vector'&&arg!=='sigma'){line('vector …');break;}
+        secret('vector sigma',2,t('Memoria de Cybertron · ','Cybertron memory · ')+prefs.projects.map(p=>p.name).reverse().join(' / '));break;
+      default:line(t('Comando desconocido. Prueba help.','Unknown command. Try help.'));
+    }
   });
 })();
 

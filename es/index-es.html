@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
   <title>CYBERTRON OS // Command Center</title>
   <link rel="icon" type="image/png" href="../img/cybertron.png">
   <link rel="stylesheet" href="../css/style.css">
@@ -42,11 +43,19 @@
       <div class="os-heading-copy">
         <p class="os-eyebrow">PATPURALU &nbsp; / &nbsp; PORTFOLIO DE DESARROLLO</p>
         <h1>CYBERTRON<span>OS</span></h1>
-        <p class="os-subtitle">Siete proyectos. Dos facciones.</p>
         <p class="os-intro">Explora mis proyectos de redes, hardware y programación. Optimus y Megatron te ayudan a elegir por dónde empezar.</p>
         <div class="os-actions">
           <a href="#modules">Ver proyectos <span>↓</span></a>
-          <a href="#comms">Abrir chat <span>↗</span></a>
+          <a href="#comms">Chat IA <span>↗</span></a>
+        </div>
+        <div class="os-quick">
+          <button type="button" id="openSaved">★ Favoritos <b id="savedCount">0</b></button>
+          <label for="quality">Rendimiento</label>
+          <select id="quality">
+            <option value="auto">Auto</option>
+            <option value="lite">Ligero</option>
+            <option value="full">Calidad</option>
+          </select>
         </div>
       </div>
       <div class="orbit-slot">
@@ -67,6 +76,13 @@
       <dialog id="observatory" aria-label="Cybertron 3D"></dialog>
     </header>
 
+    <dialog id="savedPanel" aria-labelledby="savedTitle">
+      <div class="saved-top"><h2 id="savedTitle">Mis favoritos</h2>
+      <form method="dialog"><button aria-label="Cerrar">×</button></form></div>
+      <p>Marca la estrella en una tarjeta para guardar el proyecto en este navegador.</p>
+      <ul id="savedList"></ul>
+      <div class="saved-nav"><a href="autobots-es.html">Autobots ↗</a><a href="decepticons-es.html">Decepticons ↗</a></div>
+    </dialog>
     <div id="modules" class="os-section-head"><span>SELECCIONAR MÓDULO</span><span>01 — 03</span></div>
     <section class="os-module-grid">
       <a href="autobots-es.html" class="os-module autobots-module">
@@ -90,7 +106,7 @@
     </section>
 
     <section class="cyber-intel" id="comms" tabindex="-1" aria-labelledby="intelTitle">
-      <div class="os-section-head"><span id="intelTitle">COMUNICACIONES</span><span>04 — 05</span></div>
+      <div class="os-section-head"><span id="intelTitle">CHAT DE IA</span><span>04 / COMMS</span></div>
       <div class="intel-grid">
         <article id="radio" data-active="optimus" aria-label="Chat sobre los proyectos">
           <div class="channel-row">
@@ -98,7 +114,7 @@
             <button type="button" data-channel="megatron" aria-pressed="false"><img src="../img/decepticons.png" alt="">Megatron</button>
           </div>
           <div class="radio-info"><span id="mode">Catálogo</span>
-            <button type="button" id="activate" hidden>Activar IA local</button>
+            <a class="mode-shortcut" href="#modeTitle">Opciones de IA ↓</a>
             <button type="button" id="clearChat">Borrar chat</button>
           </div>
           <div id="chatLog" role="log" tabindex="0" aria-live="polite" aria-label="Conversación"></div>
@@ -111,8 +127,32 @@
             <input id="ask" type="text" maxlength="700" autocomplete="off" required aria-label="Pregunta sobre mis proyectos" placeholder="Pregunta sobre mis proyectos…">
             <button type="submit" id="send">Enviar ↑</button>
           </form>
-          <p id="modelNote" role="status">El catálogo busca en los siete proyectos. El historial se guarda en esta pestaña.</p>
+          <p id="modelNote" role="status"></p>
         </article>
+        <aside class="ai-options" aria-labelledby="modeTitle">
+          <h2 id="modeTitle">Modo de respuesta</h2>
+          <div class="cloud-offer">
+            <div class="cloud-label"><strong>OpenRouter Free</strong><span>EN LÍNEA</span></div>
+            <p>Usa tu cuenta y los modelos gratuitos disponibles. Hay límites de uso.</p>
+            <p>OpenRouter y el proveedor reciben las fichas públicas y los mensajes enviados en este modo. El historial local queda en tu dispositivo.</p>
+            <button type="button" id="connectCloud">Conectar OpenRouter ↗</button>
+            <p id="cloudState" role="status"></p>
+            <details><summary>Permisos y privacidad</summary>
+              <p>La autorización crea una clave en tu cuenta. Se sugiere una hora de validez. El sitio la mantiene en memoria hasta que salgas o recargues. Para revocarla, abre <a href="https://openrouter.ai/keys" rel="noopener noreferrer" target="_blank">OpenRouter ↗</a>.</p>
+            </details>
+          </div>
+          <button type="button" id="activate" hidden>Activar IA local</button>
+          <button type="button" id="catalogMode">Catálogo · Sin cuenta</button>
+        </aside>
+      </div>
+    </section>
+    <div class="os-section-head system-heading"><span>SISTEMA</span><span>05 / SYS</span></div>
+    <section class="os-lower-grid" id="terminal">
+      <div class="os-terminal-panel">
+        <div class="os-panel-title"><span><i></i>TERMINAL CYBERTRON</span><span>TTY://CYBERTRON</span></div>
+        <div class="os-terminal-output" id="osTerminalOutput" aria-live="polite"><p class="terminal-muted">PATPURALU // CYBERTRON OS</p><p>Escribe help para ver comandos o hint para buscar secretos.</p></div>
+        <form class="os-terminal-form" id="osTerminalForm"><label for="osCommand">root@cybertron:~$</label><input maxlength="140" id="osCommand" autocomplete="off" spellcheck="false" placeholder="Escribe help para consultar los comandos disponibles..."><button type="submit">EJECUTAR</button></form>
+      </div>
         <article class="intel-stats-panel" id="githubTelemetry">
           <div class="os-panel-title"><span><i></i> TELEMETRÍA // GITHUB</span><span id="githubState">CONECTANDO...</span></div>
           <div class="telemetry-profile"><span class="telemetry-avatar">P</span><div><strong>PATPUR<em>ALU</em></strong><small>PERFIL PÚBLICO</small></div><a href="https://github.com/patpuralu" target="_blank" rel="noopener noreferrer" aria-label="Abrir GitHub">↗</a></div>
@@ -124,21 +164,8 @@
           <button class="telemetry-refresh" id="refreshGithub" type="button">⟳ ACTUALIZAR TELEMETRÍA</button>
           <p class="telemetry-note" id="githubNote">Datos consultados desde la API pública de GitHub.</p>
         </article>
-      </div>
     </section>
-    <section class="os-lower-grid">
-      <div class="os-terminal-panel">
-        <div class="os-panel-title"><span><i></i>TERMINAL CYBERTRON</span><span>TTY://CYBERTRON</span></div>
-        <div class="os-terminal-output" id="osTerminalOutput" aria-live="polite"><p class="terminal-muted">PATPUR<em>ALU</em> SYSTEM TERMINAL [VERSION 2.7]</p><p>Comandos: help, autobots, decepticons, about, github, chat, clear, status</p></div>
-        <form class="os-terminal-form" id="osTerminalForm"><label for="osCommand">root@cybertron:~$</label><input id="osCommand" autocomplete="off" spellcheck="false" placeholder="Escribe help para consultar los comandos disponibles..."><button type="submit">EJECUTAR</button></form>
-      </div>
-      <div class="os-archive-panel">
-        <div class="os-panel-title"><span>▣ ARCHIVOS CLASIFICADOS</span><span>ARCHIVE // PUBLIC</span></div>
-        <div class="os-archive-icon">▤</div><h2>ARCHIVOS CLASIFICADOS</h2><p>Registros técnicos y documentación del desarrollador.</p>
-        <a href="about-es.html">ABRIR ARCHIVOS <b>↗</b></a>
-      </div>
-    </section>
-    <footer class="os-footer"><span>INTERFAZ LOCAL · PORTFOLIO DE DESARROLLO</span><span>© PATPUR<em>ALU</em> · TRANSFORMERS UNIVERSE</span></footer>
+    <footer class="os-footer"><a href="about-es.html">ARCHIVOS DEL DESARROLLADOR ↗</a><span>INTERFAZ LOCAL · PORTFOLIO DE DESARROLLO</span><span>© PATPUR<em>ALU</em> · TRANSFORMERS UNIVERSE</span></footer>
   </main>
 
   <script id="catalogue" type="application/json">[
@@ -234,6 +261,7 @@
     "version": null
   }
 ]</script>
+  <script src="../js/online.js"></script>
   <script src="../js/chat.js"></script>
   <script src="../js/script.js"></script>
   <script src="../js/orbit.js"></script>
