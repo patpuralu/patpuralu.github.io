@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ShockwaveTR </title>
   <link rel="icon" type="image/png" href="../../img/cybertron.png">
-  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../css/style.css">
 </head>
 <body class="index-bg decepticons-page">
   <nav class="navbar">
@@ -29,10 +29,11 @@
       <p class="detail-eyebrow">decepticons · python · OSINT · terminal · threading</p>
       <h1 class="detail-title">ShockwaveTR</h1>
       <p class="detail-desc">
-        OSINT command-line tool with 5 independent modules: IP geolocation, full local network info, phone number analysis, username search across 22 social networks in parallel, and domain lookup. Includes JSON history, color-blindness support and a Shockwave ASCII banner.
+        OSINT command-line toolkit, version 2.0. Detects input types automatically and provides IP, domain, phone, username and name searches, network information, JSON output, exportable reports, history, settings and diagnostics. Includes accessible colour-blind-safe themes and offline tests.
       </p>
       <div class="detail-meta">
         <span class="project-status status-active" style="position:static;">Active</span>
+        <span class="detail-version">v2.0</span>
         <span class="stack-tag">Python 3</span>
         <span class="stack-tag">OSINT</span>
         <span class="stack-tag">Threading</span>
@@ -73,11 +74,14 @@
       <div class="detail-section">
         <p class="detail-section-label">Available modules</p>
         <ul>
-          <li><strong style="color:var(--decep-purple)">IP Tracker</strong> — geolocates an IP: country, city, coordinates, ISP, ASN, timezone, Google Maps link and local time</li>
-          <li><strong style="color:var(--decep-purple)">Show Your IP</strong> — shows your public IP and full local network info: CIDR, broadcast, usable range, gateway, /24 subnets</li>
-          <li><strong style="color:var(--decep-purple)">Phone Tracker</strong> — analyzes a phone number: carrier, region, timezone, E.164 format, validity, type (mobile/landline/VoIP)</li>
-          <li><strong style="color:var(--decep-purple)">Username Tracker</strong> — searches a username across 22 networks in parallel. Supports single or multiple users</li>
-          <li><strong style="color:var(--decep-purple)">Domain Lookup</strong> — resolves a domain to IP and gets country, ISP, registrar, creation date and DNS records</li>
+          <li><strong style="color:var(--decep-purple)">Smart search</strong> — Detects the input type and runs the matching lookup.</li>
+          <li><strong style="color:var(--decep-purple)">IP Lookup</strong> — Location, network, time zone and reverse DNS details.</li>
+          <li><strong style="color:var(--decep-purple)">Domain Lookup</strong> — DNS, hosting, TLS, SPF/DMARC and optional WHOIS.</li>
+          <li><strong style="color:var(--decep-purple)">Phone Analysis</strong> — Validity, number type, region, carrier and formats.</li>
+          <li><strong style="color:var(--decep-purple)">Username Search</strong> — Searches 22 platforms in parallel with reliability labels.</li>
+          <li><strong style="color:var(--decep-purple)">Name Search</strong> — Exact-match search links that can be opened from the terminal.</li>
+          <li><strong style="color:var(--decep-purple)">Network Info</strong> — Public IP, interfaces, subnets and default gateway.</li>
+          <li><strong style="color:var(--decep-purple)">History · Settings · Diagnostics</strong> — Review searches, configure the interface and diagnose setup.</li>
         </ul>
       </div>
       <div class="detail-section">
@@ -123,6 +127,6 @@
     </div>
     <a href="../decepticons-en.html" class="btn-back">← Back to Decepticons</a>
   </div>
-  <script src="../../script.js"></script>
+  <script src="../../js/script.js"></script>
 </body>
 </html>

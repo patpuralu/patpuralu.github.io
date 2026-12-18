@@ -1,0 +1,219 @@
+/* Lightweight WebGL 2 renderer for the ten static meshes of assets/cybertron.glb.
+   This asset has no parent transforms, skinning, external buffers or animation. */
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const stage = $('orbit'), canvas = $('planet'), dialog = $('observatory');
+  const es = document.documentElement.lang === 'es';
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const home = stage.parentElement;
+  const initial = {yaw: -1.02, pitch: .18, zoom: 1};
+  let view = {...initial}, spin = !motion.matches, frame, last, visible = true, drag;
+  let paint, renderer;
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const vertex = `#version 300 es
+    layout(location=0) in vec3 position;
+    layout(location=1) in vec3 normal;
+    layout(location=2) in vec2 uv;
+    layout(location=3) in vec2 uv1;
+    uniform mat3 rotation;
+    uniform vec2 projection;
+    uniform float scale;
+    out vec3 N,P;
+    out vec2 tex,lightTex;
+    void main(){
+      P=rotation*(position*scale);
+      N=rotation*normal;
+      tex=uv; lightTex=uv1;
+      float w=4.2-P.z;
+      gl_Position=vec4(P.xy*projection,(3.2-P.z)*1.25-1.6,w);
+    }`;
+  const fragment = `#version 300 es
+    precision highp float;
+    in vec3 N,P;
+    in vec2 tex,lightTex;
+    uniform sampler2D diffuse,emission,bump,metal;
+    uniform vec3 power;
+    uniform float relief;
+    uniform bool transparent,hasMetal;
+    out vec4 pixel;
+    void main(){
+      vec4 base=texture(diffuse,tex);
+      if(transparent && base.a<.32)discard;
+      vec3 n=normalize(N);
+      vec3 d1=dFdx(P),d2=dFdy(P);
+      vec2 t1=dFdx(tex),t2=dFdy(tex);
+      vec3 T=cross(d2,n)*t1.x+cross(n,d1)*t2.x;
+      vec3 B=cross(d2,n)*t1.y+cross(n,d1)*t2.y;
+      float inv=inversesqrt(max(1.e-14,max(dot(T,T),dot(B,B))));
+      vec2 slope=texture(bump,tex).xy*2.-1.;
+      n=normalize(n+(T*slope.x+B*slope.y)*inv*relief);
+      vec3 eye=normalize(vec3(0.,0.,4.2)-P);
+      vec3 key=normalize(vec3(-.72,.8,.44));
+      vec3 back=normalize(vec3(.92,.28,-.45));
+      float rim=pow(1.-clamp(dot(n,eye),0.,1.),3.);
+      float shine=pow(max(0.,dot(n,normalize(eye+key))),18.);
+      float rough=hasMetal ? texture(metal,tex).g : .6;
+      vec3 light=vec3(.13,.19,.32)+vec3(1.38,1.64,1.94)*max(dot(n,key),0.)
+                     +vec3(1.8,.22,.33)*max(dot(n,back),0.);
+      vec3 col=base.rgb*light+vec3(.46,.69,1.)*shine*(.82-.58*rough);
+      col+=rim*mix(vec3(.1,.45,.87),vec3(.9,.06,.16),smoothstep(-.1,.85,P.x))*.73;
+      vec3 e=texture(emission,lightTex).rgb;
+      col+=e*e*power;
+      pixel=vec4(1.-exp(-col*1.35),1.);
+    }`;
+  async function build(gl, bytes) {
+    const data=new DataView(bytes);
+    if(data.getUint32(0,true)!==0x46546c67 || data.getUint32(8,true)!==bytes.byteLength) throw Error('GLB');
+    const size=data.getUint32(12,true);
+    const doc=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,size)));
+    const block=i=>{
+      const v=doc.bufferViews[i];
+      return new Uint8Array(bytes,28+size+(v.byteOffset||0),v.byteLength);
+    };
+    const program=gl.createProgram();
+    for(const [type,src] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
+      const shader=gl.createShader(type);
+      gl.shaderSource(shader,src); gl.compileShader(shader);
+      if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+      gl.attachShader(program,shader);gl.deleteShader(shader);
+    }
+    gl.linkProgram(program);
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+    gl.useProgram(program);
+    const loc=name=>gl.getUniformLocation(program,name);
+    const uniforms=Object.fromEntries(['rotation','projection','scale','power','relief','transparent','hasMetal'].map(x=>[x,loc(x)]));
+    ['diffuse','emission','bump','metal'].forEach((name,i)=>gl.uniform1i(loc(name),i));
+    const images=await Promise.all(doc.images.map(async image=>{
+      const blob=new Blob([block(image.bufferView)],{type:image.mimeType});
+      const bmp=await createImageBitmap(blob,{premultiplyAlpha:'none',colorSpaceConversion:'none'});
+      const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bmp);bmp.close();
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      return t;
+    }));
+    const texture=t=>t ? images[doc.textures[t.index].source] : images[0];
+    const meshes=doc.nodes.map(node=>{
+      const prim=doc.meshes[node.mesh].primitives[0], attr=prim.attributes;
+      const m=doc.materials[prim.material], p=m.pbrMetallicRoughness;
+      const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+      function upload(index,target){
+        const a=doc.accessors[index];
+        gl.bindBuffer(target,gl.createBuffer());gl.bufferData(target,block(a.bufferView),gl.STATIC_DRAW);
+        return a;
+      }
+      [attr.POSITION,attr.NORMAL,attr.TEXCOORD_0,attr.TEXCOORD_1].forEach((index,i)=>{
+        if(index==null)return;
+        const a=upload(index,gl.ARRAY_BUFFER);gl.enableVertexAttribArray(i);
+        gl.vertexAttribPointer(i,i<2?3:2,a.componentType,!!a.normalized,doc.bufferViews[a.bufferView].byteStride||0,0);
+      });
+      if(attr.TEXCOORD_1==null){
+        const a=doc.accessors[attr.TEXCOORD_0];gl.enableVertexAttribArray(3);
+        gl.vertexAttribPointer(3,2,a.componentType,!!a.normalized,0,0);
+      }
+      const indices=upload(prim.indices,gl.ELEMENT_ARRAY_BUFFER);
+      const strength=m.extensions?.KHR_materials_emissive_strength?.emissiveStrength||1;
+      return {vao,indices,scale:node.scale[0]/10,transparent:m.alphaMode==='BLEND',
+        textures:[p.baseColorTexture,m.emissiveTexture,m.normalTexture,p.metallicRoughnessTexture].map(texture),
+        power:(m.emissiveFactor||[0,0,0]).map(x=>x*5.1*Math.sqrt(strength)),
+        relief:m.normalTexture?.scale||0,hasMetal:!!p.metallicRoughnessTexture};
+    });
+    gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
+    return ({yaw,pitch,zoom})=>{
+      const c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(pitch),b=Math.sin(pitch);
+      const w=canvas.width,h=canvas.height, k=3.12*zoom*Math.min(w,h);
+      gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      gl.uniform2f(uniforms.projection,k/w,k/h);
+      gl.uniformMatrix3fv(uniforms.rotation,false,[c,b*s,-a*s,0,a,b,s,-b*c,a*c]);
+      for(const m of meshes){
+        gl.bindVertexArray(m.vao);
+        m.textures.forEach((tex,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex);});
+        gl.uniform3fv(uniforms.power,m.power);gl.uniform1f(uniforms.relief,m.relief);
+        gl.uniform1i(uniforms.transparent,m.transparent);gl.uniform1i(uniforms.hasMetal,m.hasMetal);
+        gl.uniform1f(uniforms.scale,m.scale);
+        gl.drawElements(gl.TRIANGLES,m.indices.count,m.indices.componentType,0);
+      }
+    };
+  }
+  function draw(){
+    if(!paint)return;
+    const dpr=Math.min(devicePixelRatio||1,2,1600/Math.max(1,canvas.clientWidth),1200/Math.max(1,canvas.clientHeight));
+    const w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);
+    if(!w||!h)return;
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+    paint(view);
+    const angle=Math.round((view.yaw*180/Math.PI%360+360)%360)%360;
+    $('heading').textContent=String(angle).padStart(3,'0')+'°';
+  }
+  function tick(now){
+    if(!last||now-last>=32){
+      if(last)view.yaw+=Math.min(now-last,80)*.00011;
+      last=now;draw();
+    }
+    frame=requestAnimationFrame(tick);
+  }
+  function sync(){
+    cancelAnimationFrame(frame);last=0;
+    $('play').textContent=spin?'Ⅱ':'▶';
+    $('play').ariaLabel=spin?(es?'Pausar giro':'Pause rotation'):(es?'Iniciar giro':'Start rotation');
+    if(paint && visible && spin && !drag && !document.hidden)frame=requestAnimationFrame(tick);
+  }
+  function adjust(x,y,z=0){
+    view.yaw+=x;view.pitch=clamp(view.pitch+y,-1.55,1.55);
+    view.zoom=clamp(view.zoom+z,.65,2.4);draw();
+  }
+  new ResizeObserver(draw).observe(stage);
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}).observe(stage);
+  document.addEventListener('visibilitychange',sync);
+  motion.addEventListener('change',()=>{spin=!motion.matches;sync();});
+  canvas.onpointerdown=e=>{
+    if(!paint || !e.isPrimary || e.button!==0)return;
+    drag={x:e.clientX,y:e.clientY,id:e.pointerId};
+    canvas.setPointerCapture(e.pointerId);sync();
+  };
+  canvas.onpointermove=e=>{
+    if(drag?.id!==e.pointerId)return;
+    adjust((e.clientX-drag.x)*.009,(e.clientY-drag.y)*.009);
+    drag.x=e.clientX;drag.y=e.clientY;
+  };
+  canvas.onlostpointercapture=()=>{drag=null;sync();};
+  $('play').onclick=()=>{spin=!spin;sync();};
+  $('plus').onclick=()=>adjust(0,0,.2);
+  $('minus').onclick=()=>adjust(0,0,-.2);
+  $('resetPlanet').onclick=()=>{view={...initial};draw();};
+  canvas.onkeydown=e=>{
+    const op={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.12],ArrowDown:[0,.12],'+':[0,0,.2],'-':[0,0,-.2]}[e.key];
+    if(op){e.preventDefault();adjust(...op);}
+  };
+  $('expand').onclick=()=>{
+    if(dialog.open){dialog.close();return;}
+    dialog.append(stage);dialog.showModal();$('expand').textContent=es?'Cerrar ×':'Close ×';$('expand').focus();draw();
+  };
+  dialog.onclose=()=>{home.append(stage);$('expand').textContent=es?'Ampliar ⤢':'Expand ⤢';$('expand').focus({preventScroll:true});draw();};
+  function fallback(){
+    paint=null;sync();stage.classList.remove('rendered');$('orbitState').textContent=es?'Vista previa':'Preview';
+  }
+  async function load(){
+    try{
+      renderer=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
+      if(location.protocol==='file:'){
+        fallback();
+        $('orbitState').textContent=es?'Vista previa · Abre con Live Server para ver el 3D':'Preview · Open with Live Server to see 3D';
+        return;
+      }
+      if(!renderer)return fallback();
+      const response=await fetch('../assets/cybertron.glb');
+      if(!response.ok)throw Error('GLB '+response.status);
+      paint=await build(renderer,await response.arrayBuffer());
+      stage.classList.add('rendered');draw();sync();
+    }catch(error){console.warn('Cybertron',error);fallback();}
+  }
+  canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();fallback();});
+  canvas.addEventListener('webglcontextrestored',load);
+  if(navigator.connection?.saveData){
+    $('orbitState').textContent=es?'Cargar 3D · 11 MB':'Load 3D · 11 MB';
+    $('orbitState').disabled=false;
+    $('orbitState').onclick=()=>{$('orbitState').disabled=true;$('orbitState').textContent='…';load();};
+  }else load();
+})();

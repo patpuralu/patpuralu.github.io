@@ -3,11 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Roll Out</title>
+  <title>CYBERTRON OS // Command Center</title>
   <link rel="icon" type="image/png" href="../img/cybertron.png">
-  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../css/style.css">
 </head>
-<body class="cybertron-bg">
+<body class="cybertron-bg cyber-os-page">
+  <div class="os-boot" id="osBoot" aria-label="System startup">
+    <div class="os-boot-core"><span class="os-boot-ring"></span><span class="os-boot-mark">P</span></div>
+    <p class="os-boot-kicker">PATPUR<em>ALU</em> // CYBERTRON</p>
+    <h1>BOOTING CYBERTRON OS</h1>
+    <p>Loading intelligence core...</p>
+    <div class="os-boot-track"><span></span></div>
+    <button type="button" id="skipBoot">SKIP SEQUENCE</button>
+  </div>
 
   <audio id="bgm" loop>
     <source src="../mp3/transformers-theme.mp3" type="audio/mpeg">
@@ -29,46 +37,205 @@
     </ul>
   </nav>
 
-  <div class="hero-wrapper" data-home-scene="cybertron">
-    <p class="hero-eyebrow">patpur.github.io</p>
-    <h1 class="hero-title">Roll Out</h1>
-    <p class="hero-sub"> Autobots or Decepticons </p>
-
-    <div class="faction-grid">
-
-      <a href="autobots-en.html" class="faction-card autobots">
-        <div class="faction-logo-wrap">
-          <img src="../img/autobots.png" class="faction-logo" alt="Autobots">
+  <main class="cyber-os-shell" data-cyber-os>
+    <header class="os-heading">
+      <div class="os-heading-copy">
+        <p class="os-eyebrow">PATPURALU &nbsp; / &nbsp; DEVELOPER PORTFOLIO</p>
+        <h1>CYBERTRON<span>OS</span></h1>
+        <p class="os-subtitle">Seven projects. Two factions.</p>
+        <p class="os-intro">Explore my networking, hardware and software projects. Optimus and Megatron can help you choose where to start.</p>
+        <div class="os-actions">
+          <a href="#modules">View projects <span>↓</span></a>
+          <a href="#comms">Open chat <span>↗</span></a>
         </div>
-        <span class="faction-name">Autobots</span>
-        <p class="faction-desc">Tools, automation and hardware. Projects built for real utility.</p>
-        <span class="faction-tag">4 projects</span>
-        <span class="faction-arrow">→</span>
-      </a>
-
-      <a href="decepticons-en.html" class="faction-card decepticons">
-        <div class="faction-logo-wrap">
-          <img src="../img/decepticons.png" class="faction-logo" alt="Decepticons">
+      </div>
+      <div class="orbit-slot">
+        <div id="orbit">
+          <img src="../assets/cybertron.webp" alt="Cybertron" fetchpriority="high" class="planet-preview">
+          <canvas id="planet" tabindex="0" aria-label="Cybertron in 3D. Drag or use arrow keys to rotate."></canvas>
+          <div class="orbit-meta">CYB &nbsp; / &nbsp; <span id="heading">—</span></div>
+          <button type="button" id="expand">Expand ⤢</button>
+          <button type="button" id="orbitState" disabled>Loading 3D…</button>
+          <div class="orbit-tools">
+            <button type="button" id="play" aria-label="Pause rotation">Ⅱ</button>
+            <button type="button" id="minus" aria-label="Zoom out">−</button>
+            <button type="button" id="plus" aria-label="Zoom in">+</button>
+            <button type="button" id="resetPlanet" aria-label="Reset view">↺</button>
+          </div>
         </div>
-        <span class="faction-name">Decepticons</span>
-        <p class="faction-desc">Low-level, ASM, binaries and C. Projects where hardware is touched directly.</p>
-        <span class="faction-tag">3 projects</span>
-        <span class="faction-arrow">→</span>
+      </div>
+      <dialog id="observatory" aria-label="Cybertron 3D"></dialog>
+    </header>
+
+    <div id="modules" class="os-section-head"><span>SELECT MODULE</span><span>01 — 03</span></div>
+    <section class="os-module-grid">
+      <a href="autobots-en.html" class="os-module autobots-module">
+        <div class="os-module-top"><span>01 / AUTOBOTS</span><span class="os-module-symbol">◈</span></div>
+        <img src="../img/autobots.png" alt="Autobots insignia">
+        <h2>AUTOBOTS</h2><p>Tools, automation and hardware. Technology built to solve real-world problems.</p>
+        <div class="os-module-bottom"><span>4 PROJECTS</span><b>ACCESS MODULE ↗</b></div>
       </a>
-
-      <a href="about-en.html" class="faction-card about-card">
-        <div class="faction-logo-wrap">
-          <img src="../img/info.png" class="faction-logo" alt="About">
-        </div>
-        <span class="faction-name">About me</span>
-        <p class="faction-desc">Who I am, what I use and why I do it. Profile, skills and stats.</p>
-        <span class="faction-tag">patpuralu</span>
-        <span class="faction-arrow">→</span>
+      <a href="decepticons-en.html" class="os-module decepticons-module">
+        <div class="os-module-top"><span>02 / DECEPTICONS</span><span class="os-module-symbol">⬡</span></div>
+        <img src="../img/decepticons.png" alt="Decepticons insignia">
+        <h2>DECEPTICONS</h2><p>Low-level, ASM, binaries and C. Direct exploration of hardware and software.</p>
+        <div class="os-module-bottom"><span>3 PROJECTS</span><b>ACCESS MODULE ↗</b></div>
       </a>
+      <a href="about-en.html" class="os-module profile-module">
+        <div class="os-module-top"><span>03 / IDENTITY</span><span class="os-module-symbol">⌘</span></div>
+        <img src="../img/info.png" alt="Developer profile">
+        <h2>ABOUT ME</h2><p>Profile, tools, skills and background.</p>
+        <div class="os-module-bottom"><span>PATPUR<em>ALU</em></span><b>VIEW PROFILE ↗</b></div>
+      </a>
+    </section>
 
-    </div>
-  </div>
+    <section class="cyber-intel" id="comms" tabindex="-1" aria-labelledby="intelTitle">
+      <div class="os-section-head"><span id="intelTitle">COMMUNICATIONS</span><span>04 — 05</span></div>
+      <div class="intel-grid">
+        <article id="radio" data-active="optimus" aria-label="Project chat">
+          <div class="channel-row">
+            <button type="button" data-channel="optimus" aria-pressed="true"><img src="../img/autobots.png" alt="">Optimus<span> Prime</span></button>
+            <button type="button" data-channel="megatron" aria-pressed="false"><img src="../img/decepticons.png" alt="">Megatron</button>
+          </div>
+          <div class="radio-info"><span id="mode">Catalogue</span>
+            <button type="button" id="activate" hidden>Enable local AI</button>
+            <button type="button" id="clearChat">Clear chat</button>
+          </div>
+          <div id="chatLog" role="log" tabindex="0" aria-live="polite" aria-label="Conversation"></div>
+          <div id="suggestions">
+            <button type="button">Which use Python?</button>
+            <button type="button">Networking projects</button>
+            <button type="button">ESP32</button>
+          </div>
+          <form id="chatForm">
+            <input id="ask" type="text" maxlength="700" autocomplete="off" required aria-label="Ask about my projects" placeholder="Ask about my projects…">
+            <button type="submit" id="send">Send ↑</button>
+          </form>
+          <p id="modelNote" role="status">The catalogue searches all seven projects. History stays in this tab.</p>
+        </article>
+        <article class="intel-stats-panel" id="githubTelemetry">
+          <div class="os-panel-title"><span><i></i> TELEMETRY // GITHUB</span><span id="githubState">CONNECTING...</span></div>
+          <div class="telemetry-profile"><span class="telemetry-avatar">P</span><div><strong>PATPUR<em>ALU</em></strong><small>PUBLIC DEVELOPER PROFILE</small></div><a href="https://github.com/patpuralu" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub">↗</a></div>
+          <div class="telemetry-metrics">
+            <div><strong id="ghRepos">—</strong><span>OWNED REPOS</span></div><div><strong id="ghStars">—</strong><span>STARS</span></div>
+            <div><strong id="ghForks">—</strong><span>FORKS</span></div><div><strong id="ghLanguages">—</strong><span>LANGUAGES</span></div>
+          </div>
+          <div class="telemetry-latest"><span>LATEST DETECTED UPDATE</span><strong id="ghUpdated">Waiting for data...</strong></div>
+          <button class="telemetry-refresh" id="refreshGithub" type="button">⟳ REFRESH TELEMETRY</button>
+          <p class="telemetry-note" id="githubNote">Data is retrieved from the public GitHub API.</p>
+        </article>
+      </div>
+    </section>
+    <section class="os-lower-grid">
+      <div class="os-terminal-panel">
+        <div class="os-panel-title"><span><i></i>CYBERTRON TERMINAL</span><span>TTY://CYBERTRON</span></div>
+        <div class="os-terminal-output" id="osTerminalOutput" aria-live="polite"><p class="terminal-muted">PATPUR<em>ALU</em> SYSTEM TERMINAL [VERSION 2.7]</p><p>Commands: help, autobots, decepticons, about, github, chat, clear, status</p></div>
+        <form class="os-terminal-form" id="osTerminalForm"><label for="osCommand">root@cybertron:~$</label><input id="osCommand" autocomplete="off" spellcheck="false" placeholder="Type help to inspect available commands..."><button type="submit">EXECUTE</button></form>
+      </div>
+      <div class="os-archive-panel">
+        <div class="os-panel-title"><span>▣ CLASSIFIED FILES</span><span>ARCHIVE // PUBLIC</span></div>
+        <div class="os-archive-icon">▤</div><h2>CLASSIFIED FILES</h2><p>Technical records and developer documentation.</p>
+        <a href="about-en.html">OPEN ARCHIVES <b>↗</b></a>
+      </div>
+    </section>
+    <footer class="os-footer"><span>LOCAL INTERFACE · DEVELOPER PORTFOLIO</span><span>© PATPUR<em>ALU</em> · TRANSFORMERS UNIVERSE</span></footer>
+  </main>
 
-  <script src="../script.js"></script>
+  <script id="catalogue" type="application/json">[
+  {
+    "name": "WiFi Panel ESP32",
+    "description": "Real-time monitoring panel for ESP32. Connects to your WiFi, serves a web interface via SPIFFS and sends system data over WebSocket: IP, RSSI, RAM, temperature and uptime.",
+    "tags": [
+      "C++",
+      "PlatformIO",
+      "ESP32",
+      "WebSocket",
+      "SPIFFS"
+    ],
+    "side": "autobots",
+    "repo": "Wifi_panel-ESP32",
+    "version": "unreleased"
+  },
+  {
+    "name": "IBICE Watchdog",
+    "description": "Python local network monitor. Detects devices (IP + MAC + vendor), scans ports, classifies intruders and sends real-time alerts. Includes a network map and exports history to CSV.",
+    "tags": [
+      "Python",
+      "Networking",
+      "ARP",
+      "Port Scan"
+    ],
+    "side": "autobots",
+    "repo": "Ibice-programas",
+    "version": "1.0"
+  },
+  {
+    "name": "ShockNet",
+    "description": "Remote communication app for local networks. Sends messages and displays content on Windows, Linux and Android devices through receiver agents. Includes an automatic installer and Android APK. MAC, vendor and agent status of each node in real time.",
+    "tags": [
+      "Python",
+      "Networking",
+      "ARP",
+      "Agents"
+    ],
+    "side": "autobots",
+    "repo": "ShockNet",
+    "version": "1.0"
+  },
+  {
+    "name": "Titanfall Nexus",
+    "description": "Full database of Titanfall 1 and 2. Titans, pilots, weapons, factions, maps and campaign with integrated videos. Titan comparator, custom loadouts, favourites and pilot progress. Available as web and Android APK.",
+    "tags": [
+      "Web App",
+      "Android",
+      "Database",
+      "Titanfall",
+      "ES · EN"
+    ],
+    "side": "autobots",
+    "repo": null,
+    "version": null
+  },
+  {
+    "name": "ShockwaveTR",
+    "description": "OSINT terminal toolkit v2.0 with smart search, IP, domain and phone analysis, username search across 22 platforms, name search and network information. Includes JSON output, reports, history and accessible themes.",
+    "tags": [
+      "Python",
+      "OSINT",
+      "Threading",
+      "APIs",
+      "Terminal"
+    ],
+    "side": "decepticons",
+    "repo": "ShockwaveTrack",
+    "version": "2.0"
+  },
+  {
+    "name": "ASM Viewer",
+    "description": "ASM instruction visualizer with real-time analysis. Shows execution flow and affected registers instruction by instruction.",
+    "tags": [
+      "Assembly",
+      "C",
+      "x86"
+    ],
+    "side": "decepticons",
+    "repo": null,
+    "version": null
+  },
+  {
+    "name": "HexTool",
+    "description": "Advanced hex editor with smart highlighting by data type. Detects file structures and binary headers with direct byte editing.",
+    "tags": [
+      "C++",
+      "Binary"
+    ],
+    "side": "decepticons",
+    "repo": null,
+    "version": null
+  }
+]</script>
+  <script src="../js/chat.js"></script>
+  <script src="../js/script.js"></script>
+  <script src="../js/orbit.js"></script>
 </body>
 </html>

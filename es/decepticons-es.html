@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" href="../img/cybertron.png">
   <title>Decepticons</title>
-  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../css/style.css">
 </head>
 <body class="index-bg decepticons-page">
 
@@ -17,13 +17,14 @@
       <li><a href="index-es.html">Inicio</a></li>
       <li><a href="autobots-es.html">Autobots</a></li>
       <li><a href="about-es.html">Sobre mí</a></li>
+      <li class="nav-language"><a href="../en/decepticons-en.html" lang="en" aria-label="Switch to English">EN</a></li>
     </ul>
   </nav>
 
   <div class="projects-page">
 
     <!-- CINEMATIC SCROLL INTRO -->
-    <section class="video-scroll-track faction-video-intro" data-faction="decepticons" aria-label="Introducción cinemática de Decepticons controlada por el desplazamiento">
+    <section class="video-scroll-track faction-video-intro" data-faction="decepticons" aria-label="Introducción cinemática de Decepticons">
       <div class="video-scroll-sticky">
         <video class="scroll-video" preload="auto" playsinline muted poster="../img/decepticons-intro.jpg" aria-hidden="true">
           <source media="(max-width: 700px)" src="../video/Decept-720.mp4" type="video/mp4">
@@ -38,10 +39,6 @@
           <div class="video-faction-mark">DECEPTICONS</div>
           <h2>ENTRANDO EN DECEPTICONS</h2>
           <p class="video-meta">ASM · BINARIES · LOW LEVEL</p>
-        </div>
-        <div class="video-scroll-hint">
-          <span>Desliza para entrar</span>
-          <i></i>
         </div>
         <div class="video-progress"><span></span></div>
         <div class="video-end-copy">ACCESO CONCEDIDO · DECEPTICONS</div>
@@ -59,7 +56,7 @@
     <div class="projects-grid">
 
       <!-- ShockwaveTR -->
-      <article class="project-card">
+      <article class="project-card" data-project="ShockwaveTrack" data-category="security" data-version="2.0">
         <div class="project-img-wrap">
           <div class="fake-terminal">
             <div class="terminal-bar">
@@ -83,7 +80,8 @@
         </div>
         <div class="project-body">
           <h2 class="project-title">ShockwaveTR</h2>
-          <p class="project-desc">Herramienta OSINT de terminal con 5 módulos: tracker de IPs, teléfonos y dominios, búsqueda de usuarios en 22 redes sociales en paralelo, y tu propia IP con info de red completa. Con historial y soporte de daltonismo.</p>
+          <div class="project-version"><span class="project-version-dot"></span>VERSIÓN 2.0</div>
+          <p class="project-desc">Herramienta OSINT de terminal v2.0 con búsqueda inteligente, análisis de IP, dominios y teléfonos, búsqueda de usuarios en 22 plataformas, búsqueda por nombre e información de red. Incluye salida JSON, informes, historial y temas accesibles.</p>
           <div class="project-stack">
             <span class="stack-tag">Python</span>
             <span class="stack-tag">OSINT</span>
@@ -144,6 +142,6 @@
     <a href="index-es.html" class="btn-back">← Volver al inicio</a>
   </div>
 
-  <script src="../script.js"></script>
+  <script src="../js/script.js"></script>
 </body>
 </html>

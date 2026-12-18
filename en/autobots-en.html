@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Autobots</title>
   <link rel="icon" type="image/png" href="../img/cybertron.png">
-  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../css/style.css">
 </head>
 <body class="index-bg autobots-page">
 
@@ -17,13 +17,14 @@
       <li><a href="index-en.html">Home</a></li>
       <li><a href="decepticons-en.html">Decepticons</a></li>
       <li><a href="about-en.html">About</a></li>
+      <li class="nav-language"><a href="../es/autobots-es.html" lang="es" aria-label="Cambiar a español">ES</a></li>
     </ul>
   </nav>
 
   <div class="projects-page">
 
     <!-- CINEMATIC SCROLL INTRO -->
-    <section class="video-scroll-track faction-video-intro" data-faction="autobots" aria-label="Autobots cinematic introduction controlled by scrolling">
+    <section class="video-scroll-track faction-video-intro" data-faction="autobots" aria-label="Autobots cinematic introduction">
       <div class="video-scroll-sticky">
         <video class="scroll-video" preload="auto" playsinline muted poster="../img/autobots-intro.jpg" aria-hidden="true">
           <source media="(max-width: 700px)" src="../video/Autobo-720.mp4" type="video/mp4">
@@ -38,10 +39,6 @@
           <div class="video-faction-mark">AUTOBOTS</div>
           <h2>ENTERING AUTOBOTS</h2>
           <p class="video-meta">UTILITY · AUTOMATION · HARDWARE</p>
-        </div>
-        <div class="video-scroll-hint">
-          <span>Scroll to enter</span>
-          <i></i>
         </div>
         <div class="video-progress"><span></span></div>
         <div class="video-end-copy">ACCESS GRANTED · AUTOBOTS</div>
@@ -59,7 +56,7 @@
     <div class="projects-grid">
 
       <!-- WiFi Panel ESP32 -->
-      <article class="project-card">
+      <article class="project-card" data-project="Wifi_panel-ESP32" data-category="hardware" data-version="unreleased">
         <div class="project-img-wrap">
           <div class="fake-panel">
             <div class="panel-cell">
@@ -117,7 +114,7 @@
       </article>
 
       <!-- IBICE Watchdog -->
-      <article class="project-card">
+      <article class="project-card" data-project="Ibice-programas" data-category="networking" data-version="1.0">
         <div class="project-img-wrap">
           <div class="fake-terminal">
             <div class="terminal-bar">
@@ -143,6 +140,7 @@
         </div>
         <div class="project-body">
           <h2 class="project-title">IBICE Watchdog</h2>
+          <div class="project-version"><span class="project-version-dot"></span>VERSION 1.0</div>
           <p class="project-desc">Python local network monitor. Detects devices (IP + MAC + vendor), scans ports, classifies intruders and sends real-time alerts. Includes a network map and exports history to CSV.</p>
           <div class="project-stack">
             <span class="stack-tag">Python</span>
@@ -159,7 +157,7 @@
 
 
       <!-- ShockNet -->
-      <article class="project-card">
+      <article class="project-card" data-project="ShockNet" data-category="networking" data-version="1.0">
         <div class="project-img-wrap">
           <div class="fake-terminal">
             <div class="terminal-bar">
@@ -184,7 +182,8 @@
         </div>
         <div class="project-body">
           <h2 class="project-title">ShockNet</h2>
-          <p class="project-desc">Local network app that scans your infrastructure and detects which devices need an agent. Shows IP, MAC, vendor and agent status of each node in real time.</p>
+          <div class="project-version"><span class="project-version-dot"></span>VERSION 1.0</div>
+          <p class="project-desc">Remote communication app for local networks. Sends messages and displays content on Windows, Linux and Android devices through receiver agents. Includes an automatic installer and Android APK. MAC, vendor and agent status of each node in real time.</p>
           <div class="project-stack">
             <span class="stack-tag">Python</span>
             <span class="stack-tag">Networking</span>
@@ -259,6 +258,6 @@
     <a href="index-en.html" class="btn-back">← Back to home</a>
   </div>
 
-  <script src="../script.js"></script>
+  <script src="../js/script.js"></script>
 </body>
 </html>

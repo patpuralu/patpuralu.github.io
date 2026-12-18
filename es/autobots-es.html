@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Autobots</title>
   <link rel="icon" type="image/png" href="../img/cybertron.png">
-  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../css/style.css">
 </head>
 <body class="index-bg autobots-page">
 
@@ -17,13 +17,14 @@
       <li><a href="index-es.html">Inicio</a></li>
       <li><a href="decepticons-es.html">Decepticons</a></li>
       <li><a href="about-es.html">Sobre mí</a></li>
+      <li class="nav-language"><a href="../en/autobots-en.html" lang="en" aria-label="Switch to English">EN</a></li>
     </ul>
   </nav>
 
   <div class="projects-page">
 
     <!-- CINEMATIC SCROLL INTRO -->
-    <section class="video-scroll-track faction-video-intro" data-faction="autobots" aria-label="Introducción cinemática de Autobots controlada por el desplazamiento">
+    <section class="video-scroll-track faction-video-intro" data-faction="autobots" aria-label="Introducción cinemática de Autobots">
       <div class="video-scroll-sticky">
         <video class="scroll-video" preload="auto" playsinline muted poster="../img/autobots-intro.jpg" aria-hidden="true">
           <source media="(max-width: 700px)" src="../video/Autobo-720.mp4" type="video/mp4">
@@ -38,10 +39,6 @@
           <div class="video-faction-mark">AUTOBOTS</div>
           <h2>ENTRANDO EN AUTOBOTS</h2>
           <p class="video-meta">UTILITY · AUTOMATION · HARDWARE</p>
-        </div>
-        <div class="video-scroll-hint">
-          <span>Desliza para entrar</span>
-          <i></i>
         </div>
         <div class="video-progress"><span></span></div>
         <div class="video-end-copy">ACCESO CONCEDIDO · AUTOBOTS</div>
@@ -59,7 +56,7 @@
     <div class="projects-grid">
 
       <!-- WiFi Panel ESP32 -->
-      <article class="project-card">
+      <article class="project-card" data-project="Wifi_panel-ESP32" data-category="hardware" data-version="unreleased">
         <div class="project-img-wrap">
           <div class="fake-panel">
             <div class="panel-cell">
@@ -117,7 +114,7 @@
       </article>
 
       <!-- IBICE Watchdog -->
-      <article class="project-card">
+      <article class="project-card" data-project="Ibice-programas" data-category="networking" data-version="1.0">
         <div class="project-img-wrap">
           <!-- Fake terminal preview -->
           <div class="fake-terminal">
@@ -144,6 +141,7 @@
         </div>
         <div class="project-body">
           <h2 class="project-title">IBICE Watchdog</h2>
+          <div class="project-version"><span class="project-version-dot"></span>VERSIÓN 1.0</div>
           <p class="project-desc">Monitor de red local en Python. Detecta dispositivos (IP + MAC + fabricante), escanea puertos, clasifica intrusos y genera alertas en tiempo real. Incluye mapa de red y exporta historial a CSV.</p>
           <div class="project-stack">
             <span class="stack-tag">Python</span>
@@ -160,7 +158,7 @@
 
 
       <!-- ShockNet -->
-      <article class="project-card">
+      <article class="project-card" data-project="ShockNet" data-category="networking" data-version="1.0">
         <div class="project-img-wrap">
           <div class="fake-terminal">
             <div class="terminal-bar">
@@ -185,7 +183,8 @@
         </div>
         <div class="project-body">
           <h2 class="project-title">ShockNet</h2>
-          <p class="project-desc">App de red local que escanea tu infraestructura y detecta qué dispositivos necesitan un agente. Muestra IP, MAC, fabricante y estado de agente de cada nodo en tiempo real.</p>
+          <div class="project-version"><span class="project-version-dot"></span>VERSIÓN 1.0</div>
+          <p class="project-desc">Aplicación de comunicación remota para redes locales. Permite enviar mensajes y mostrar contenido en equipos Windows, Linux y Android mediante agentes receptores. Incluye instalador automático y APK. MAC, fabricante y estado de agente de cada nodo en tiempo real.</p>
           <div class="project-stack">
             <span class="stack-tag">Python</span>
             <span class="stack-tag">Networking</span>
@@ -260,6 +259,6 @@
     <a href="index-es.html" class="btn-back">← Volver al inicio</a>
   </div>
 
-  <script src="../script.js"></script>
+  <script src="../js/script.js"></script>
 </body>
 </html>
