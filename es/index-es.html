@@ -6,7 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <title>CYBERTRON OS // Command Center</title>
   <link rel="icon" type="image/png" href="../img/cybertron.png">
-  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/style.css?v=8">
 </head>
 <body class="cybertron-bg cyber-os-page">
   <div class="os-boot" id="osBoot" aria-label="Inicio del sistema">
@@ -46,6 +46,7 @@
         <p class="os-intro">Explora mis proyectos de redes, hardware y programación. Optimus y Megatron te ayudan a elegir por dónde empezar.</p>
         <div class="os-actions">
           <a href="#modules">Ver proyectos <span>↓</span></a>
+          <a href="#analytics">Estadísticas <span>↘</span></a>
           <a href="#comms">Chat IA <span>↗</span></a>
         </div>
         <div class="os-quick">
@@ -62,8 +63,9 @@
         <div id="orbit">
           <img src="../assets/cybertron.webp" alt="Cybertron" fetchpriority="high" class="planet-preview">
           <canvas id="planet" tabindex="0" aria-label="Cybertron en 3D. Arrastra o usa las flechas para girar."></canvas>
+          <div id="cityPins"></div>
           <div class="orbit-meta">CYB &nbsp; / &nbsp; <span id="heading">—</span></div>
-          <button type="button" id="expand">Ampliar ⤢</button>
+          <button type="button" id="expand">Cybertron Explorer ⤢</button>
           <button type="button" id="orbitState" disabled>Cargando 3D…</button>
           <div class="orbit-tools">
             <button type="button" id="play" aria-label="Pausar giro">Ⅱ</button>
@@ -73,7 +75,26 @@
           </div>
         </div>
       </div>
-      <dialog id="observatory" aria-label="Cybertron 3D"></dialog>
+      <dialog id="observatory" aria-label="Cybertron Explorer">
+        <div id="mapView"></div>
+        <aside class="city-panel">
+          <p class="cx-micro">CYBERTRON &nbsp; / &nbsp; EXPLORER</p>
+          <h2>Ciudades</h2>
+          <p class="city-hint">Toca un punto del planeta o elige una ciudad. Las ubicaciones son orientativas.</p>
+          <div id="cityList" role="group" aria-label="Elegir ciudad"></div>
+          <div id="cityProject" aria-live="polite">
+            <span class="cx-micro" id="citySector"></span>
+            <h3 id="cityName"></h3>
+            <p id="cityText"></p>
+            <div id="cityTags"></div>
+            <div class="city-links">
+              <a id="cityLink">Ver proyecto ↗</a>
+              <button id="citySave" type="button"></button>
+            </div>
+            <a id="cityAsk" href="#comms"></a>
+          </div>
+        </aside>
+      </dialog>
     </header>
 
     <dialog id="savedPanel" aria-labelledby="savedTitle">
@@ -146,7 +167,7 @@
         </aside>
       </div>
     </section>
-    <div class="os-section-head system-heading"><span>SISTEMA</span><span>05 / SYS</span></div>
+    <div class="os-section-head system-heading"><span>SISTEMA</span><a class="system-link" href="#analytics">GitHub Analytics ↓</a></div>
     <section class="os-lower-grid" id="terminal">
       <div class="os-terminal-panel">
         <div class="os-panel-title"><span><i></i>TERMINAL CYBERTRON</span><span>TTY://CYBERTRON</span></div>
@@ -154,16 +175,61 @@
         <form class="os-terminal-form" id="osTerminalForm"><label for="osCommand">root@cybertron:~$</label><input maxlength="140" id="osCommand" autocomplete="off" spellcheck="false" placeholder="Escribe help para consultar los comandos disponibles..."><button type="submit">EJECUTAR</button></form>
       </div>
         <article class="intel-stats-panel" id="githubTelemetry">
-          <div class="os-panel-title"><span><i></i> TELEMETRÍA // GITHUB</span><span id="githubState">CONECTANDO...</span></div>
+          <div class="os-panel-title"><span><i></i> TELEMETRÍA // GITHUB</span><span id="githubState" role="status" data-state="busy">CONECTANDO...</span></div>
           <div class="telemetry-profile"><span class="telemetry-avatar">P</span><div><strong>PATPUR<em>ALU</em></strong><small>PERFIL PÚBLICO</small></div><a href="https://github.com/patpuralu" target="_blank" rel="noopener noreferrer" aria-label="Abrir GitHub">↗</a></div>
           <div class="telemetry-metrics">
             <div><strong id="ghRepos">—</strong><span>REPOS PROPIOS</span></div><div><strong id="ghStars">—</strong><span>ESTRELLAS</span></div>
             <div><strong id="ghForks">—</strong><span>FORKS</span></div><div><strong id="ghLanguages">—</strong><span>LENGUAJES</span></div>
           </div>
-          <div class="telemetry-latest"><span>ÚLTIMO CAMBIO DETECTADO</span><strong id="ghUpdated">Esperando datos...</strong></div>
+          <div class="gh-web">
+            <div class="gh-line">
+              <span class="gh-label" id="ghWebLabel">Último commit de la web</span>
+              <a id="ghRevision" target="_blank" rel="noopener noreferrer" href="https://github.com/patpuralu/patpuralu.github.io/commits/main/">main ↗</a>
+            </div>
+            <strong id="ghUpdated">—</strong>
+            <div class="gh-line"><span>GitHub Pages</span><a id="ghPages" href="https://github.com/patpuralu/patpuralu.github.io/actions" target="_blank" rel="noopener noreferrer">—</a></div>
+          </div>
+          <details id="ghHistory" hidden>
+            <summary>Cambios recientes de la web</summary>
+            <ol id="ghHistoryList"></ol>
+          </details>
+          <div class="gh-others">
+            <span class="gh-label">Último push en otros repositorios</span>
+            <div class="gh-line"><a id="ghOther" target="_blank" rel="noopener noreferrer">—</a><span id="ghOtherDate"></span></div>
+          </div>
           <button class="telemetry-refresh" id="refreshGithub" type="button">⟳ ACTUALIZAR TELEMETRÍA</button>
           <p class="telemetry-note" id="githubNote">Datos consultados desde la API pública de GitHub.</p>
         </article>
+    </section>
+    <section id="analytics" aria-labelledby="insightsTitle">
+      <div class="ins-head">
+        <div>
+          <p class="cx-micro">GITHUB &nbsp; / &nbsp; DATOS PÚBLICOS</p>
+          <h2 id="insightsTitle">GitHub Analytics</h2>
+        </div>
+        <div class="ins-controls">
+          <label for="insRepo">Repositorio</label>
+          <select id="insRepo"><option value="patpuralu.github.io">patpuralu.github.io</option></select>
+          <button type="button" id="insRefresh" aria-label="Actualizar gráficas" title="Actualizar gráficas">↻</button>
+        </div>
+      </div>
+      <div class="ins-grid">
+        <article class="ins-chart">
+          <div class="ins-heading"><h3>Evolución mensual</h3><span>6 meses</span></div>
+          <div class="ins-total"><strong id="insTotal">—</strong> commits</div>
+          <div id="insMonths" aria-label="Commits por mes"></div>
+          <div class="ins-heading"><h3>Actividad diaria</h3><span>12 semanas</span></div>
+          <div id="insHeat" role="group" aria-label="Commits por día. Usa las flechas para cambiar de día."></div>
+          <div class="ins-key"><output id="insDay"></output><span>Menos <i></i><i></i><i></i><i></i><i></i> Más</span></div>
+          <p class="ins-note" id="insStatus" role="status">Rama predeterminada del repositorio seleccionado.</p>
+        </article>
+        <article class="ins-languages">
+          <div class="ins-heading"><h3>Lenguajes principales</h3><span>Perfil</span></div>
+          <div id="insLanguages"></div>
+          <p id="insLangNote" class="ins-note" role="status">Un lenguaje principal por repositorio público propio.</p>
+          <a id="insSource" target="_blank" rel="noopener noreferrer" href="https://github.com/patpuralu/patpuralu.github.io/commits/">Ver historial en GitHub ↗</a>
+        </article>
+      </div>
     </section>
     <footer class="os-footer"><a href="about-es.html">ARCHIVOS DEL DESARROLLADOR ↗</a><span>INTERFAZ LOCAL · PORTFOLIO DE DESARROLLO</span><span>© PATPUR<em>ALU</em> · TRANSFORMERS UNIVERSE</span></footer>
   </main>
@@ -263,7 +329,8 @@
 ]</script>
   <script src="../js/online.js"></script>
   <script src="../js/chat.js"></script>
-  <script src="../js/script.js"></script>
-  <script src="../js/orbit.js"></script>
+  <script src="../js/analytics.js?v=8"></script>
+  <script src="../js/script.js?v=8"></script>
+  <script src="../js/orbit.js?v=8"></script>
 </body>
 </html>

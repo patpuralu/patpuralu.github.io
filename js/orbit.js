@@ -36,6 +36,7 @@
     in vec2 tex,lightTex;
     uniform sampler2D diffuse,emission,bump,metal;
     uniform vec3 power;
+    uniform vec3 edge;
     uniform float relief;
     uniform bool transparent,hasMetal;
     out vec4 pixel;
@@ -57,9 +58,9 @@
       float shine=pow(max(0.,dot(n,normalize(eye+key))),18.);
       float rough=hasMetal ? texture(metal,tex).g : .6;
       vec3 light=vec3(.13,.19,.32)+vec3(1.38,1.64,1.94)*max(dot(n,key),0.)
-                     +vec3(1.8,.22,.33)*max(dot(n,back),0.);
+                     +edge*max(dot(n,back),0.);
       vec3 col=base.rgb*light+vec3(.46,.69,1.)*shine*(.82-.58*rough);
-      col+=rim*mix(vec3(.1,.45,.87),vec3(.9,.06,.16),smoothstep(-.1,.85,P.x))*.73;
+      col+=rim*mix(vec3(.1,.45,.87),edge*.52,smoothstep(-.1,.85,P.x))*.73;
       vec3 e=texture(emission,lightTex).rgb;
       col+=e*e*power;
       pixel=vec4(1.-exp(-col*1.35),1.);
@@ -84,7 +85,7 @@
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
     gl.useProgram(program);
     const loc=name=>gl.getUniformLocation(program,name);
-    const uniforms=Object.fromEntries(['rotation','projection','scale','power','relief','transparent','hasMetal'].map(x=>[x,loc(x)]));
+    const uniforms=Object.fromEntries(['rotation','projection','scale','power','relief','transparent','hasMetal','edge'].map(x=>[x,loc(x)]));
     ['diffuse','emission','bump','metal'].forEach((name,i)=>gl.uniform1i(loc(name),i));
     const images=await Promise.all(doc.images.map(async image=>{
       const blob=new Blob([block(image.bufferView)],{type:image.mimeType});
@@ -126,6 +127,7 @@
       const c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(pitch),b=Math.sin(pitch);
       const w=canvas.width,h=canvas.height, k=3.12*zoom*Math.min(w,h);
       gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      gl.uniform3fv(uniforms.edge,document.documentElement.dataset.faction==='decepticons'?[1.09,.28,2.4]:[1.8,.22,.33]);
       gl.uniform2f(uniforms.projection,k/w,k/h);
       gl.uniformMatrix3fv(uniforms.rotation,false,[c,b*s,-a*s,0,a,b,s,-b*c,a*c]);
       for(const m of meshes){
@@ -144,7 +146,7 @@
     const w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);
     if(!w||!h)return;
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
-    paint(view);
+    paint(view);positionPins();
     const angle=Math.round((view.yaw*180/Math.PI%360+360)%360)%360;
     $('heading').textContent=String(angle).padStart(3,'0')+'°';
   }
@@ -159,19 +161,28 @@
     cancelAnimationFrame(frame);last=0;
     $('play').textContent=spin?'Ⅱ':'▶';
     $('play').ariaLabel=spin?(es?'Pausar giro':'Pause rotation'):(es?'Iniciar giro':'Start rotation');
-    if(!still && paint && visible && spin && !drag && !document.hidden)frame=requestAnimationFrame(tick);
+    if(!still && paint && visible && spin && !drag && !highlighted && !document.hidden)frame=requestAnimationFrame(tick);
   }
   function adjust(x,y,z=0){
+    stopFlight();
     view.yaw+=x;view.pitch=clamp(view.pitch+y,-1.55,1.55);
     view.zoom=clamp(view.zoom+z,.65,2.4);draw();
   }
-  new ResizeObserver(draw).observe(stage);
+  new ResizeObserver(()=>{draw();positionPins();}).observe(stage);
+  function updateLighting(){
+    const preview=stage.querySelector('.planet-preview');
+    const purple=document.documentElement.dataset.faction==='decepticons';
+    const src=purple?'../assets/cybertron-decepticons.webp':'../assets/cybertron.webp';
+    if(preview && preview.getAttribute('src')!==src)preview.setAttribute('src',src);
+    draw();
+  }
+  document.addEventListener('os:faction',updateLighting);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}).observe(stage);
   document.addEventListener('visibilitychange',sync);
   motion.addEventListener('change',()=>{spin=!motion.matches;sync();});
   canvas.onpointerdown=e=>{
     if(!paint || !e.isPrimary || e.button!==0)return;
-    drag={x:e.clientX,y:e.clientY,id:e.pointerId};
+    stopFlight();drag={x:e.clientX,y:e.clientY,id:e.pointerId};
     canvas.setPointerCapture(e.pointerId);sync();
   };
   canvas.onpointermove=e=>{
@@ -180,21 +191,130 @@
     drag.x=e.clientX;drag.y=e.clientY;
   };
   canvas.onlostpointercapture=()=>{drag=null;sync();};
-  $('play').onclick=()=>{spin=!spin;sync();};
+  $('play').onclick=()=>{stopFlight();spin=!spin;sync();};
   $('plus').onclick=()=>adjust(0,0,.2);
   $('minus').onclick=()=>adjust(0,0,-.2);
-  $('resetPlanet').onclick=()=>{view={...initial};draw();};
+  $('resetPlanet').onclick=()=>{stopFlight();view={...initial};draw();};
   canvas.onkeydown=e=>{
     const op={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.12],ArrowDown:[0,.12],'+':[0,0,.2],'-':[0,0,-.2]}[e.key];
     if(op){e.preventDefault();adjust(...op);}
   };
-  $('expand').onclick=()=>{
-    if(dialog.open){dialog.close();return;}
-    dialog.append(stage);dialog.showModal();$('expand').textContent=es?'Cerrar ×':'Close ×';$('expand').focus();draw();
+  // Illustrative latitude / longitude in the GLB coordinate system (radians).
+  const cities=[
+    ['Iacon', .57, .43, 'WiFi Panel ESP32','proyectos/wifi-panel-esp32.html'],
+    ['Metroplex',-.33,.83,'IBICE Watchdog','proyectos/ibice-watchdog.html'],
+    ['Tyger Pax', .52, 2.71, 'ShockNet','https://github.com/patpuralu/ShockNet'],
+    ['Crystal City',-.62,-1.69,'Titanfall Nexus','https://titanfallnexus.github.io'],
+    ['Kaon', .12,1.67,'ShockwaveTR','proyectos/shockwavetr.html'],
+    ['Tarn', -.50,-2.98,'ASM Viewer','proyectos/asmviewer.html'],
+    ['Polyhex',.74,-.87,'HexTool','proyectos/hextool.html']
+  ].map(([city,lat,lon,name,url],idx)=>({
+    city,lat,lon,url,number:String(idx+1).padStart(2,'0'),
+    project:cyberPrefs.projects.find(p=>p.name===name)
+  })).filter(c=>c.project);
+  const local=(a,b)=>es?a:b;
+  let selected=cities[0], cameraFrame=0, wasSpinning=false, highlighted=false;
+  const make=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el;};
+  for(const c of cities){
+    const pin=make('button',c.number);
+    pin.type='button';pin.className='city-pin';pin.dataset.side=c.project.side;
+    pin.setAttribute('aria-label',c.city+' · '+c.project.name);pin.title=c.city+' · '+c.project.name;
+    pin.onclick=()=>openMap(c);
+    // Pause a moving target while it is being pointed at or reached by keyboard.
+    const hold=()=>{highlighted=true;sync();};
+    const release=()=>{highlighted=false;sync();};
+    pin.onpointerenter=hold;pin.onpointerleave=release;pin.onfocus=hold;pin.onblur=release;
+    $('cityPins').append(pin);
+    const choice=make('button',c.city);
+    choice.type='button';choice.dataset.side=c.project.side;
+    choice.prepend(make('small',c.number));choice.onclick=()=>pick(c);
+    $('cityList').append(choice);
+    c.pin=pin;c.choice=choice;
+  }
+  function positionPins(){
+    const moving=paint&&!still;
+    const {yaw,pitch,zoom}=moving?view:initial;
+    const width=stage.clientWidth,height=stage.clientHeight;
+    if(!width||!height)return;
+    const k=3.12*zoom*Math.min(width,height)/2, a=Math.cos(pitch), b=Math.sin(pitch);
+    for(const c of cities){
+      // Same yaw, pitch and perspective divide as the vertex shader.
+      const x=Math.cos(c.lat)*Math.sin(c.lon+yaw);
+      const y=Math.sin(c.lat), z=Math.cos(c.lat)*Math.cos(c.lon+yaw);
+      const depth=b*y+a*z, f=k/(4.2-depth);
+      const px=width/2+x*f, py=height/2-(a*y-b*z)*f;
+      const hidden=depth<.34||px<18||px>width-18||py<57||py>height-54;
+      if(c.pin.hidden!==hidden)c.pin.hidden=hidden;
+      if(!hidden)c.pin.style.transform='translate3d('+px.toFixed(1)+'px,'+py.toFixed(1)+'px,0) translate(-50%,-50%)';
+    }
+  }
+  function stopFlight(){cancelAnimationFrame(cameraFrame);cameraFrame=0;}
+  function centerCity(c){
+    stopFlight();
+    if(!paint||still)return;
+    const start={...view},startTime=performance.now();
+    const delta=Math.atan2(Math.sin(-c.lon-start.yaw),Math.cos(-c.lon-start.yaw));
+    const step=now=>{
+      const u=motion.matches?1:clamp((now-startTime)/710,0,1),t=u*u*(3-2*u);
+      view.yaw=start.yaw+delta*t;
+      view.pitch=start.pitch+(c.lat-start.pitch)*t;
+      view.zoom=start.zoom+(1.08-start.zoom)*t;
+      draw();cameraFrame=u===1?0:requestAnimationFrame(step);
+    };
+    if(motion.matches)step(startTime);else cameraFrame=requestAnimationFrame(step);
+  }
+  function savedState(){
+    const saved=cyberPrefs.has(selected.project.name);
+    $('citySave').textContent=saved?local('★ Guardado','★ Saved'):local('☆ Guardar','☆ Save');
+    $('citySave').setAttribute('aria-pressed',String(saved));
+  }
+  function pick(c){
+    selected=c;spin=false;highlighted=false;sync();
+    const p=c.project;
+    for(const other of cities){
+      other.choice.setAttribute('aria-pressed',String(c===other));
+      other.pin.classList.toggle('selected',c===other);
+    }
+    $('cityProject').dataset.side=p.side;
+    $('citySector').textContent=c.city+' / '+p.side;
+    $('cityName').textContent=p.name;$('cityText').textContent=p.description;
+    $('cityTags').replaceChildren(...p.tags.map(tag=>make('span',tag)));
+    const link=$('cityLink');
+    link.href=c.url;link.target=c.url.startsWith('https:')?'_blank':'_self';link.rel='noopener noreferrer';
+    $('cityAsk').textContent=local('Preguntar a ','Ask ')+(p.side==='autobots'?'Optimus':'Megatron')+' →';
+    savedState();centerCity(c);
+  }
+  function openMap(c=selected){
+    if(!dialog.open){
+      wasSpinning=spin;
+      $('mapView').append(stage);
+      $('expand').textContent=local('Cerrar ×','Close ×');
+      dialog.showModal();
+      $('expand').focus({preventScroll:true});
+    }
+    pick(c);draw();positionPins();
+  }
+  $('citySave').onclick=()=>cyberPrefs.toggle(selected.project.name);
+  document.addEventListener('os:saved',savedState);
+  $('cityAsk').onclick=event=>{
+    event.preventDefault();
+    const p=selected.project;
+    dialog.close();
+    document.querySelector('[data-channel="'+(p.side==='autobots'?'optimus':'megatron')+'"]').click();
+    $('ask').value=local('¿Cómo funciona '+p.name+'?','How does '+p.name+' work?');
+    requestAnimationFrame(()=>{$('comms').scrollIntoView({block:'start'});$('ask').focus({preventScroll:true});});
   };
-  dialog.onclose=()=>{home.append(stage);$('expand').textContent=es?'Ampliar ⤢':'Expand ⤢';$('expand').focus({preventScroll:true});draw();};
+  $('expand').onclick=()=>dialog.open?dialog.close():openMap();
+  dialog.onclose=()=>{
+    stopFlight();home.append(stage);$('expand').textContent='Cybertron Explorer ⤢';
+    for(const c of cities)c.pin.classList.remove('selected');
+    spin=wasSpinning;highlighted=false;sync();draw();positionPins();
+    if(location.hash==='#explorer')history.replaceState(null,'',location.pathname+location.search);
+  };
+  if(location.hash==='#explorer')openMap();
+  window.addEventListener('hashchange',()=>{if(location.hash==='#explorer'&&!dialog.open)openMap();});
   function fallback(){
-    paint=null;sync();stage.classList.remove('rendered');$('orbitState').textContent=es?'Vista previa':'Preview';
+    paint=null;sync();positionPins();stage.classList.remove('rendered');$('orbitState').textContent=es?'Vista previa':'Preview';
   }
   async function load(){
     if(loading||still)return;
@@ -212,7 +332,7 @@
       const response=await fetch('../assets/cybertron.glb',{signal:task.signal});
       if(!response.ok)throw Error('GLB '+response.status);
       paint=await build(renderer,await response.arrayBuffer());
-      if(!still){stage.classList.add('rendered');draw();sync();}
+      if(!still){stage.classList.add('rendered');draw();sync();if(dialog.open)centerCity(selected);}
     }catch(error){
       if(!task.signal.aborted){console.warn('Cybertron',error);fallback();}
     }finally{
@@ -225,7 +345,7 @@
   function applyQuality(){
     still=light();
     if(still){
-      if(dialog.open)dialog.close();
+      stopFlight();positionPins();
       loading?.abort();sync();
       stage.classList.remove('rendered');
       $('orbitState').textContent=es?'Activar 3D · 11 MB':'Enable 3D · 11 MB';
@@ -236,5 +356,5 @@
     }else load();
   }
   document.addEventListener('os:quality',applyQuality);
-  applyQuality();
+  updateLighting();applyQuality();positionPins();
 })();

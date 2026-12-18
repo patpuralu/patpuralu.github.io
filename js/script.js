@@ -81,6 +81,43 @@ const cyberPrefs = (() => {
   return {has,toggle,open,projects,favorites,lite,setQuality,level:()=>quality};
 })();
 
+/* A faction is a visual preference. It does not filter the project catalogue. */
+(() => {
+  const root=document.documentElement;
+  const es=root.lang==='es', key='cybertron.faction.v1';
+  const fallback=document.body.classList.contains('decepticons-page')?'decepticons':'autobots';
+  const get=()=>{try{return localStorage.getItem(key);}catch{return null;}};
+  const nav=document.querySelector('.navbar-left');
+  const picker=document.createElement('div');
+  picker.className='faction-picker';
+  picker.setAttribute('role','group');
+  picker.setAttribute('aria-label',es?'Modo de facción':'Faction mode');
+  const icons=new URL('../img/',document.currentScript.src);
+  for(const name of ['Autobots','Decepticons']){
+    const button=document.createElement('button'),icon=document.createElement('img');
+    button.type='button';button.title=name;button.setAttribute('aria-label',name);
+    button.dataset.side=name.toLowerCase();
+    icon.src=new URL(button.dataset.side+'.png',icons).href;icon.alt='';
+    button.append(icon);picker.append(button);
+    button.onclick=()=>apply(button.dataset.side,true);
+  }
+  function apply(side,save){
+    if(!['autobots','decepticons'].includes(side))side=fallback;
+    root.dataset.faction=side;
+    for(const button of picker.children)button.setAttribute('aria-pressed',String(side===button.dataset.side));
+    if(save)try{localStorage.setItem(key,side);}catch{}
+    document.dispatchEvent(new CustomEvent('os:faction'));
+  }
+  if(nav)nav.append(picker);
+  else if(document.querySelector('.lang-screen')){
+    picker.classList.add('landing-picker');document.body.append(picker);
+  }
+  apply(get(),false);
+  window.addEventListener('storage',e=>{if(!e.key||e.key===key)apply(get(),false);});
+  window.addEventListener('pageshow',e=>{if(e.persisted)apply(get(),false);});
+  document.addEventListener('os:select-faction',e=>apply(e.detail,true));
+})();
+
 /* PATPURALU // interaction layer*/
 
 (() => {
@@ -198,6 +235,7 @@ const cyberPrefs = (() => {
   }
 
   function setupPageTransitions() {
+    window.addEventListener('pageshow',event=>{if(event.persisted)document.body.classList.remove('fade-out');});
     document.addEventListener('click', e => {
       const link = e.target.closest('a[href]');
       if (!link) return;
@@ -287,6 +325,7 @@ const cyberPrefs = (() => {
         animation=requestAnimationFrame(draw);return;
       }
       previous=time;
+      const glow=document.documentElement.dataset.faction==='decepticons'?'194,136,255':'255,118,127';
       ctx.clearRect(0, 0, W, H);
       const grid = 112;
       const buckets = new Map();
@@ -315,7 +354,7 @@ const cyberPrefs = (() => {
         const alpha = p.a * (0.7 + Math.sin(p.tw + time * 0.0003) * 0.3);
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(56,212,255,${Math.max(0.04, alpha * 0.34)})`;
+        ctx.fillStyle = `rgba(${glow},${Math.max(0.04, alpha * 0.34)})`;
         ctx.fill();
 
         const gx = Math.floor(p.x / grid);
@@ -345,7 +384,7 @@ const cyberPrefs = (() => {
                   ctx.beginPath();
                   ctx.moveTo(a.x, a.y);
                   ctx.lineTo(b.x, b.y);
-                  ctx.strokeStyle = `rgba(56,212,255,${(1 - d / 96) * 0.055})`;
+                  ctx.strokeStyle = `rgba(${glow},${(1 - d / 96) * 0.055})`;
                   ctx.lineWidth = 0.45;
                   ctx.stroke();
                 }
@@ -1046,13 +1085,13 @@ const cyberPrefs = (() => {
     const t = lang ? {
       search: 'Search projects…', all: 'All categories', tech: 'All technologies', status: 'All statuses', active: 'Active', wip: 'In development',
       count: 'projects found', details: 'Details', close: 'Close', technologies: 'TECHNOLOGIES', overview: 'PROJECT OVERVIEW',
-      github: 'GITHUB REPOSITORY', stars: 'Stars', forks: 'Forks', updated: 'Updated', loading: 'Loading GitHub data…',
+      github: 'GITHUB REPOSITORY', stars: 'Stars', forks: 'Forks', updated: 'Last push', loading: 'Loading GitHub data…',
       unavailable: 'GitHub data unavailable', noResults: 'No projects match your search.', openRepo: 'Open repository',
       categories: { 'Web App':'Web', 'Android':'Mobile', 'Base de datos':'Data', 'Networking':'Networking', 'ARP':'Networking', 'Port Scan':'Security', 'OSINT':'Security', 'Assembly':'Low level', 'C':'Low level', 'C++':'Development', 'Python':'Development', 'ESP32':'Hardware', 'PlatformIO':'Hardware' }
     } : {
       search: 'Buscar proyectos…', all: 'Todas las categorías', tech: 'Todas las tecnologías', status: 'Todos los estados', active: 'Activo', wip: 'En desarrollo',
       count: 'proyectos encontrados', details: 'Detalles', close: 'Cerrar', technologies: 'TECNOLOGÍAS', overview: 'RESUMEN DEL PROYECTO',
-      github: 'REPOSITORIO GITHUB', stars: 'Estrellas', forks: 'Forks', updated: 'Actualizado', loading: 'Cargando datos de GitHub…',
+      github: 'REPOSITORIO GITHUB', stars: 'Estrellas', forks: 'Forks', updated: 'Último push', loading: 'Cargando datos de GitHub…',
       unavailable: 'Datos de GitHub no disponibles', noResults: 'No hay proyectos que coincidan con la búsqueda.', openRepo: 'Abrir repositorio',
       categories: { 'Web App':'Web', 'Android':'Móvil', 'Base de datos':'Datos', 'Networking':'Redes', 'ARP':'Redes', 'Port Scan':'Seguridad', 'OSINT':'Seguridad', 'Assembly':'Bajo nivel', 'C':'Bajo nivel', 'C++':'Desarrollo', 'Python':'Desarrollo', 'ESP32':'Hardware', 'PlatformIO':'Hardware' }
     };
@@ -1140,11 +1179,11 @@ const cyberPrefs = (() => {
             const metric = (symbol, label, value) => { const el = document.createElement('span'); el.className = 'github-stat'; const strong = document.createElement('b'); strong.textContent = `${symbol} ${typeof value === 'number' ? value.toLocaleString() : value}`; const small = document.createElement('small'); small.textContent = label; el.append(strong, small); return el; };
             stats.append(metric('★', t.stars, Number(data.stargazers_count || 0)), metric('⑂', t.forks, Number(data.forks_count || 0)));
             if (data.language) stats.append(metric('⌘', '', data.language));
-            const updatedDate = data.updated_at ? new Date(data.updated_at).toLocaleDateString(lang ? 'en' : 'es') : '—';
+            const updatedDate = data.pushed_at ? new Date(data.pushed_at).toLocaleDateString(lang ? 'en' : 'es') : '—';
             stats.append(metric('↻', t.updated, updatedDate));
             stats.title = `${t.updated}: ${updatedDate}`;
-            stats.dataset.updated = data.updated_at || '';
-            card.dataset.githubUpdated = data.updated_at || '';
+            stats.dataset.updated = data.pushed_at || '';
+            card.dataset.githubUpdated = data.pushed_at || '';
             card.dataset.githubStars = String(data.stargazers_count || 0);
             card.dataset.githubForks = String(data.forks_count || 0);
             card.dataset.githubLanguage = data.language || '';
@@ -1306,7 +1345,7 @@ const cyberPrefs = (() => {
 (() => {
   'use strict';
   const boot = document.getElementById('osBoot');
-  if (boot && (location.hash === '#comms'||cyberPrefs.lite())) boot.remove();
+  if (boot && (location.hash||cyberPrefs.lite())) boot.remove();
   else if (boot) {
     const finish = () => { boot.classList.add('done'); window.setTimeout(() => boot.remove(), 750); };
     document.getElementById('skipBoot')?.addEventListener('click', finish);
@@ -1322,7 +1361,7 @@ const cyberPrefs = (() => {
     ? {autobots:'autobots-es.html',decepticons:'decepticons-es.html',about:'about-es.html'}
     : {autobots:'autobots-en.html',decepticons:'decepticons-en.html',about:'about-en.html'};
   const es=lang==='es',t=(a,b)=>es?a:b;
-  const commands=['help','projects','search','favorites','chat','optimus','megatron','autobots','decepticons','about','github','planet','quality','status','hint','clear'];
+  const commands=['help','projects','search','favorites','chat','optimus','megatron','autobots','decepticons','about','github','planet','analytics','faction','quality','status','hint','clear'];
   const recall=[], found=new Set();
   let cursor=0,draft='';
   const hints=[
@@ -1381,10 +1420,11 @@ const cyberPrefs = (() => {
       case 'favorites':case 'favoritos':prefs.open();break;
       case 'optimus':case 'megatron':case 'chat':focusChat(cmd);break;
       case 'github':window.open('https://github.com/patpuralu','_blank','noopener,noreferrer');break;
-      case 'planet':
-        if(document.getElementById('orbit').classList.contains('rendered'))document.getElementById('expand').click();
-        else document.getElementById('orbit').scrollIntoView({block:'center'});
-        break;
+      case 'planet':case 'explorer':document.getElementById('expand').click();break;
+      case 'analytics':document.getElementById('analytics').scrollIntoView({block:'start'});break;
+      case 'faction':
+        if(['autobots','decepticons'].includes(arg))document.dispatchEvent(new CustomEvent('os:select-faction',{detail:arg}));
+        line('faction [ autobots | decepticons ] · '+document.documentElement.dataset.faction);break;
       case 'quality':
         if(['auto','lite','full'].includes(arg))prefs.setQuality(arg);
         line('quality [ auto | lite | full ] · '+prefs.level());break;
@@ -1403,21 +1443,179 @@ const cyberPrefs = (() => {
 })();
 
 
-/* CYBERTRON OS // live public GitHub telemetry */
+/* Public GitHub activity. A commit, a Pages run and a push are separate events. */
 (() => {
   'use strict';
-  const refresh=document.getElementById('refreshGithub');
-  if(refresh){
-    const $=id=>document.getElementById(id);const excluded=new Set(['ibiceos','obsidian-xmind','hotel-azariel']);
-    const lang=document.documentElement.lang==='es'?'es':'en';
-    const labels=lang==='es'?{loading:'CONSULTANDO...',ok:'DATOS ACTUALIZADOS',error:'SIN CONEXIÓN',wait:'Esperando datos...',fail:'No se pudieron cargar los datos. GitHub puede haber limitado las solicitudes o no estar disponible.',updated:'Sin datos'}:{loading:'FETCHING...',ok:'DATA UPDATED',error:'OFFLINE',wait:'Waiting for data...',fail:'Could not load data. GitHub may have rate-limited requests or be unavailable.',updated:'No data'};
-    const fmt=n=>new Intl.NumberFormat(lang==='es'?'es-ES':'en-US').format(n);
-    async function load(){refresh.disabled=true;refresh.textContent=lang==='es'?'⟳ CONSULTANDO GITHUB...':'⟳ FETCHING GITHUB...';$('githubState').textContent=labels.loading;$('githubNote').textContent=lang==='es'?'Conectando con api.github.com...':'Connecting to api.github.com...';
-      try{const headers={'Accept':'application/vnd.github+json'};const reposRes=await fetch('https://api.github.com/users/patpuralu/repos?per_page=100&sort=updated&type=owner',{headers,cache:'no-store'});if(!reposRes.ok)throw new Error('GitHub API response');const repos=await reposRes.json();if(!Array.isArray(repos))throw new Error('Invalid repository response');const visible=repos.filter(r=>!r.fork&&!excluded.has(r.name.toLowerCase()));
-      const detail=visible.map(({name,language,stargazers_count,forks_count})=>({name,language,stars:stargazers_count,forks:forks_count}));
-      document.dispatchEvent(new CustomEvent('os:repos',{detail}));
-      const stars=visible.reduce((n,r)=>n+(r.stargazers_count||0),0),forks=visible.reduce((n,r)=>n+(r.forks_count||0),0),languages=new Set(visible.map(r=>r.language).filter(Boolean));const latest=visible.reduce((a,r)=>!a||new Date(r.updated_at)>new Date(a.updated_at)?r:a,null);$('ghRepos').textContent=fmt(visible.length);$('ghStars').textContent=fmt(stars);$('ghForks').textContent=fmt(forks);$('ghLanguages').textContent=fmt(languages.size);$('ghUpdated').textContent=latest?new Date(latest.updated_at).toLocaleDateString(lang==='es'?'es-ES':'en-GB',{day:'2-digit',month:'short',year:'numeric'}):labels.updated;$('githubState').textContent=labels.ok;$('githubNote').textContent=lang==='es'?`Perfil público · ${visible.length} repositorios propios analizados · proyectos excluidos del catálogo omitidos.`:`Public profile · ${visible.length} owned repositories analysed · excluded catalogue projects omitted.`;
-      }catch(err){document.dispatchEvent(new CustomEvent('os:repos',{detail:[]}));for(const id of ['ghRepos','ghStars','ghForks','ghLanguages'])$(id).textContent='—';$('githubState').textContent=labels.error;$('githubNote').textContent=labels.fail;$('ghUpdated').textContent=labels.updated;}finally{refresh.disabled=false;refresh.textContent=lang==='es'?'⟳ ACTUALIZAR TELEMETRÍA':'⟳ REFRESH TELEMETRY';}}
-    refresh.addEventListener('click',load);load();
+  const $ = id => document.getElementById(id);
+  const refresh = $('refreshGithub');
+  if (!refresh && !$('analytics')) return;
+  const es = document.documentElement.lang === 'es';
+  const t = (a,b) => es ? a : b;
+  const site = 'patpuralu.github.io';
+  const owner = 'patpuralu';
+  const base = 'https://api.github.com';
+  const repo = '/repos/'+owner+'/'+site;
+  const web = 'https://github.com/'+owner+'/';
+  const excluded = new Set(['ibiceos','obsidian-xmind','hotel-azariel']);
+  const date = new Intl.DateTimeFormat(es?'es-ES':'en-GB',{
+    day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',
+    hourCycle:'h23',timeZone:'Europe/Madrid'
+  });
+  const num = new Intl.NumberFormat(es?'es-ES':'en-GB');
+  const idleLabel = refresh?.textContent;
+  const valid = value => typeof value==='string' && Number.isFinite(Date.parse(value));
+  const when = value => valid(value) ? date.format(new Date(value)) : '—';
+  let lastCheck=0, nextCheck=0, rateLimit=0, loading=false, cache=null;
+
+  async function get(path) {
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),10000);
+    try {
+      const result=await fetch(base+path,{
+        cache:'no-store',credentials:'omit',signal:controller.signal,
+        headers:{Accept:'application/vnd.github+json'}
+      });
+      if(!result.ok){
+        if(result.status===429 || (result.status===403 && result.headers.get('x-ratelimit-remaining')==='0')){
+          const reset=Number(result.headers.get('x-ratelimit-reset'))*1000;
+          const retry=Number(result.headers.get('retry-after'))*1000;
+          rateLimit=Math.max(rateLimit,reset||0,Date.now()+(retry||60000));
+        }
+        throw Error('HTTP '+result.status);
+      }
+      return await result.json();
+    } finally {clearTimeout(timeout);}
   }
+
+  async function profile() {
+    const data=await get('/users/'+owner+'/repos?type=owner&per_page=100&sort=pushed');
+    if(!Array.isArray(data))throw Error('repos');
+    return data.filter(r=>r && typeof r.name==='string' && !r.private && !r.fork && !excluded.has(r.name.toLowerCase()))
+      .map(r=>({name:r.name,language:r.language||'',stars:Number(r.stargazers_count)||0,
+        forks:Number(r.forks_count)||0,pushed:valid(r.pushed_at)?r.pushed_at:null}));
+  }
+
+  async function website() {
+    const data=await get(repo+'/commits?sha=main&per_page=3');
+    if(!Array.isArray(data))throw Error('commits');
+    const commits=data.map(c=>({
+      sha:c.sha,time:c.commit?.committer?.date||c.commit?.author?.date,
+      title:String(c.commit?.message||'').split(/\r?\n/)[0].slice(0,100)
+    }));
+    if(!commits.length || commits.some(c=>!valid(c.time)||!/^[a-f0-9]{40}$/i.test(c.sha)))throw Error('commit');
+    return commits;
+  }
+
+  async function pages(sha) {
+    const data=await get(repo+'/actions/runs?head_sha='+sha+'&per_page=20');
+    if(!Array.isArray(data.workflow_runs))throw Error('runs');
+    // Match GitHub's built-in Pages job and the exact commit, never an unrelated passing check.
+    const run=data.workflow_runs.filter(r=>r.head_sha===sha &&
+      (r.name==='pages build and deployment'||r.path==='dynamic/pages/pages-build-deployment'))
+      .sort((a,b)=>b.id-a.id)[0];
+    if(!run)return {status:'unknown'};
+    const status=run.status!=='completed'?'pending':run.conclusion==='success'?'published':
+      ['failure','timed_out','action_required'].includes(run.conclusion)?'failed':'unknown';
+    return {status,id:Number.isSafeInteger(run.id)?run.id:null};
+  }
+
+  function link(el,text,url){
+    el.textContent=text;
+    if(url)el.href=url;else el.removeAttribute('href');
+  }
+  function show(snapshot,stale=false) {
+    const {repos,commits,run,checked}=snapshot;
+    const latest=commits?.[0];
+    const sitePush=repos?.find(r=>r.name.toLowerCase()===site)?.pushed;
+    const other=repos?.filter(r=>r.pushed && r.name.toLowerCase()!==site)
+      .sort((a,b)=>Date.parse(b.pushed)-Date.parse(a.pushed))[0];
+    $('ghRepos').textContent=repos?num.format(repos.length):'—';
+    $('ghStars').textContent=repos?num.format(repos.reduce((n,r)=>n+r.stars,0)):'—';
+    $('ghForks').textContent=repos?num.format(repos.reduce((n,r)=>n+r.forks,0)):'—';
+    $('ghLanguages').textContent=repos?num.format(new Set(repos.map(r=>r.language).filter(Boolean)).size):'—';
+    document.dispatchEvent(new CustomEvent('os:repos',{detail:repos||[]}));
+    $('ghWebLabel').textContent=latest?t('Último commit de la web','Latest website commit'):
+      sitePush?t('Último push de la web','Latest website push'):t('Actividad de la web','Website activity');
+    $('ghUpdated').textContent=when(latest?.time||sitePush);
+    link($('ghRevision'),latest?'main · '+latest.sha.slice(0,7)+' ↗':'GitHub ↗',
+      web+site+(latest?'/commit/'+latest.sha:'/commits/main/'));
+    const status=run?.status||'unknown';
+    const statuses={
+      published:t('Publicado','Published'),pending:t('En proceso','In progress'),
+      failed:t('Error al publicar','Deployment failed'),unknown:t('Sin confirmar','Unconfirmed')
+    };
+    $('ghPages').dataset.state=status;
+    link($('ghPages'),statuses[status]+' ↗',web+site+'/actions'+(run?.id?'/runs/'+run.id:''));
+    link($('ghOther'),other?other.name+' ↗':'—',other?web+encodeURIComponent(other.name):null);
+    $('ghOtherDate').textContent=other?when(other.pushed):'';
+    const list=$('ghHistoryList');
+    list.replaceChildren();
+    $('ghHistory').hidden=!commits?.length;
+    for(const c of commits||[]){
+      const row=document.createElement('li'), a=document.createElement('a');
+      const code=document.createElement('code'), label=document.createElement('span'), stamp=document.createElement('time');
+      code.textContent=c.sha.slice(0,7);
+      label.textContent=c.title||t('Ver cambio','View change');
+      stamp.dateTime=c.time;stamp.textContent=when(c.time);
+      a.href=web+site+'/commit/'+c.sha;
+      a.target='_blank';a.rel='noopener noreferrer';
+      a.append(code,label,stamp);row.append(a);list.append(row);
+    }
+    const limited=rateLimit>Date.now();
+    const partial=!repos||!latest||!run;
+    const state=stale?'old':!repos&&!latest?'offline':partial?'partial':'ok';
+    $('githubState').dataset.state=state;
+    $('githubState').textContent={
+      old:t('DATOS GUARDADOS','CACHED DATA'),offline:t('SIN DATOS','NO DATA'),
+      partial:t('DATOS PARCIALES','PARTIAL DATA'),ok:t('CONSULTADO','CHECKED')
+    }[state];
+    const warning=limited?t('Límite de GitHub. Reintento a partir de ','GitHub limit. Retry after ')+when(rateLimit)+'. ':
+      stale?t('No se pudo actualizar. ','Could not refresh. '):
+      partial?t('Faltan datos de GitHub. ','Some GitHub data is missing. '):'';
+    $('githubNote').textContent=warning+t('Consulta del panel · ','Panel checked · ')+when(checked)+' · Madrid';
+  }
+
+  async function load(force=false){
+    if(loading || (!force && (document.hidden||Date.now()<nextCheck)))return;
+    if(Date.now()<rateLimit){
+      $('githubNote').textContent=t('Límite de GitHub. Vuelve a probar a partir de ','GitHub limit. Retry after ')+when(rateLimit)+' · Madrid';
+      return;
+    }
+    loading=true;
+    refresh.disabled=true;
+    refresh.textContent=t('Consultando GitHub…','Checking GitHub…');
+    $('githubState').textContent=t('CONSULTANDO…','CHECKING…');
+    $('githubState').dataset.state='busy';
+    try {
+      const [repos,activity]=await Promise.all([
+        profile().catch(()=>null),
+        website().then(async commits=>({commits,run:await pages(commits[0].sha).catch(()=>null)})).catch(()=>null)
+      ]);
+      lastCheck=Date.now();
+      const retry=activity?.run && ['pending','unknown'].includes(activity.run.status);
+      nextCheck=lastCheck+(retry?180000:600000);
+      const snapshot={repos,commits:activity?.commits,run:activity?.run,checked:new Date(lastCheck).toISOString()};
+      if(!repos&&!activity&&cache)show(cache,true);
+      else {
+        if(repos||activity)cache=snapshot;
+        show(snapshot);
+      }
+    } finally {
+      refresh.textContent=idleLabel;refresh.disabled=false;loading=false;
+    }
+  }
+  if(!refresh){
+    const publish=()=>profile().then(detail=>document.dispatchEvent(new CustomEvent('os:repos',{detail})))
+      .catch(()=>document.dispatchEvent(new CustomEvent('os:repos',{detail:[]})));
+    document.addEventListener('os:reload-profile',publish);
+    publish();
+    return;
+  }
+  document.addEventListener('os:reload-profile',()=>load(true));
+  refresh.addEventListener('click',()=>load(true));
+  document.addEventListener('visibilitychange',()=>load());
+  window.addEventListener('pageshow',e=>{if(e.persisted)load();});
+  window.addEventListener('online',()=>{if(!document.hidden)load(true);});
+  setInterval(()=>load(),60000);
+  load();
 })();
