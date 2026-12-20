@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Cybertron · Conquista</title>
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="#060d18"/>
+  <path fill="#ff7060" d="M29 4 6 17v29l23 14V47l-13-8V23l13-8Z"/>
+  <path fill="#c18aff" d="m35 4 23 13v29L35 60V47l13-8V23l-13-8Z"/>
+  <path fill="#ddf8ff" d="m32 18 12 13-12 14-12-14Z"/>
+  <path fill="#16304f" d="m32 25 5 6-5 7-5-7Z"/>
+  <path stroke="#8beaff" stroke-width="3" d="M5 36 22 32m20-2 17-4"/>
+</svg>
