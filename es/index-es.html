@@ -5,10 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <title>CYBERTRON OS // Command Center</title>
-  <link rel="icon" type="image/png" href="../img/cybertron-icon.png">
+  <link rel="icon" type="image/svg+xml" href="../conquista/img/conquista.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="../css/style.css?v=9">
+  <link rel="stylesheet" href="../conquista/css/portada.css?v=1-orbit">
+  <script>
+    // The standalone game ZIP can run before the portfolio has been installed.
+    const rootPage = document.documentElement;
+    if (!getComputedStyle(rootPage).getPropertyValue('--font-display').trim()) {
+      rootPage.classList.add('game-only');
+    }
+    if (!Element.prototype.replaceChildren) {
+      Object.defineProperty(Element.prototype, 'replaceChildren', {
+        configurable: true,
+        writable: true,
+        value(...children) {
+          this.textContent = '';
+          this.append(...children);
+        }
+      });
+    }
+  </script>
 </head>
 <body class="cybertron-bg cyber-os-page">
   <div class="os-boot" id="osBoot" aria-label="Inicio del sistema">
@@ -51,6 +69,16 @@
           <a href="#analytics">Estadísticas <span>↘</span></a>
           <a href="#comms">Chat IA <span>↗</span></a>
         </div>
+        <a class="conquest-link" id="conquest" href="../conquista/index.html?lang=es&amp;home=1">
+          <img src="../conquista/img/duelo.webp" alt="" width="1024" height="476" decoding="async">
+          <span class="game-banner">
+            <small>ESTRATEGIA 3D &nbsp; / &nbsp; V1</small>
+            <strong>Cybertron: Conquista</strong>
+            <span class="launch-button">Jugar<b aria-hidden="true"></b></span>
+          </span>
+          <em class="device-note">PC recomendado · Compatible con móvil</em>
+        </a>
+        <a class="game-language" href="../en/index-en.html#conquest" lang="en">English</a>
         <div class="os-quick">
           <button type="button" id="openSaved">★ Favoritos <b id="savedCount">0</b></button>
           <label for="quality">Rendimiento</label>
