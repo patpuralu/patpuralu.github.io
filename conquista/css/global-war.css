@@ -1,0 +1,319 @@
+/* V1.1 · Puesto de mando y campaña de Unicron */
+#onlinePanel { gap: 10px; }
+#onlinePanel .netBeta { padding: 9px 11px; }
+#onlinePanel .netProfile { padding: 10px 12px; }
+#onlinePanel .netProfile #netAvatar, #rankMark {
+  background: linear-gradient(140deg, var(--insignia), #111b35 92%);
+  text-shadow: 0 1px 5px #031225;
+  color: #fff;
+}
+#rankName { color: var(--insignia); }
+#onlineExisting, #onlineActions { gap: 9px; }
+#onlinePanel .netPrimary, #onlinePanel #openLeaderboard { min-height: 43px; }
+#onlinePanel .netLink { min-height: 31px; }
+#onlinePanel .warEntry {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  min-height: 94px;
+  text-align: left;
+  border-radius: 8px;
+  border: 1px solid #805537;
+  background: linear-gradient(90deg,#201a19 0%,#1d1514fa 30%,#22151244 68%,#04081033),
+              url('../war/preview.webp') right -9px top 47% / 52% auto no-repeat, #060913;
+  color: #ffece1;
+  overflow: hidden;
+  padding: 14px 15px;
+}
+#onlinePanel .warEntry:hover { filter: brightness(1.24); border-color: #efb16f; }
+.warEntry small, .warEntry span { font: bold 10px var(--mono); letter-spacing: .12em; color: #ffc98f; }
+.warEntry strong { font-size: 23px; letter-spacing: -.03em; }
+.warEntry span b { padding-left: 6px; font-size: 12px; }
+.opsQuick, #deployment { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.opsQuick button, #deployment button { padding: 6px 4px; min-height: 40px; }
+.opsQuick .netIcon { color: #98e3fa; vertical-align: middle; margin-right: 7px; width: 17px; }
+#myAdmin { color: #c4b8ff; background: #261e3a; border-color: #52446d; }
+#deployment { margin: 14px 0; }
+#deployment p { grid-column: 1/-1; font-size: 12px; color: #ecb580; }
+#deployment button { color: #b7e7ff; }
+#opBrief { color: #edbe8e; font: bold 11px/1.5 var(--mono); margin-top: 5px; }
+#opReward { margin: 10px 0 14px; color: #ffce90; font-size: 14px; line-height: 1.5; }
+.opNotice {
+  padding: 10px 13px;
+  border-left: 2px solid #e8a765;
+  background: #30221e;
+  color: #ffdfba;
+  font-size: 13px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+body.viewOps { overflow: hidden; }
+
+#ops {
+  animation: none;
+  position: fixed;
+  margin: 0;
+  top: 50%;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  transform: translate(-50%,-50%);
+  --gold: #ffc992;
+  --hair: #293d51;
+  padding: 0;
+  width: min(840px,95vw);
+  max-width: 95vw;
+  max-height: 93vh;
+  max-height: 93dvh;
+  color: #f0f6ff;
+  background: radial-gradient(ellipse at 92% -10%,#4c302733,transparent 58%),#0a1421;
+  border-color: #3a5164;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 25px 110px #000b;
+}
+#ops[data-page=world] { width: min(1070px,96vw); }
+#ops::backdrop { background: #02050bec; }
+#ops::before { width: 108px; height: 2px; background: var(--gold); }
+#ops small { color: var(--gold); font: bold 11px/1.35 var(--mono); letter-spacing: .09em; text-transform: uppercase; }
+#ops p { font-size: 14px; line-height: 1.5; }
+#ops h2 { font-size: clamp(24px,3vw,32px); margin: 8px 0 12px; }
+#ops h3 { font-size: 15px; margin: 24px 0 10px; }
+#ops button:enabled:hover { border-color: #d3ecff; }
+.opsTop, .opsTabs, .warScore, .mapFoot, .mapTop, #influenceStats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.opsTop { padding: 12px 22px 9px; }
+#ops .opsTop small { color: #d2e0eb; letter-spacing: .2em; }
+#opsClose { min-height: 33px; border-color: #34495c; }
+.opsTabs { padding: 0 18px; justify-content: flex-start; border-bottom: 1px solid var(--hair); }
+#ops .opsTabs button {
+  min-height: 44px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 3px 15px;
+  font-size: 13px;
+}
+#ops .opsTabs button[aria-pressed=true] { border-color: var(--gold); color: var(--gold); }
+#ops .opsTabs button:hover:enabled { background: #ffffff08; }
+#ops .opsMain {
+  width: 100%;
+  min-height: 45px;
+  font: 800 14px Arial,sans-serif;
+  color: #221506;
+  border-color: #ffc687;
+  background: linear-gradient(105deg,#ffdaa4,#efa765);
+}
+#ops .opsMain:enabled:hover { filter: brightness(1.15); }
+#worldPage { display: grid; grid-template-columns: minmax(0,1.8fr) minmax(328px,1fr); align-items: stretch; }
+.warSpace {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 47% 50%,#132738 0%,#070d1a 53%,#020611 84%);
+}
+#orbitView {
+  width: 100%;
+  max-width: 680px;
+  aspect-ratio: 1;
+  position: relative;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+#orbitView::before { content:''; display:block; padding-top:100%; }
+#orbitView:active { cursor: grabbing; }
+#orbitView canvas, #warFallback, #sectorPins, #warFilm {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+#orbitView canvas, #warFallback { pointer-events: none; }
+#warFallback { object-fit: contain; opacity:.87; }
+#sectorPins button {
+  position: absolute;
+  transform: translate(-50%,-50%);
+  border-radius: 50%;
+  min-height: 0;
+  height: 34px;
+  width: 34px;
+  padding: 0;
+  border: 1px solid var(--t);
+  box-shadow: 0 0 0 4px #07172680,0 0 17px #0c0c18;
+  background: #071523ed;
+  color: var(--t);
+  font: bold 13px var(--mono);
+}
+#sectorPins button[aria-pressed=true] {
+  background: #ffce91;
+  border-color: #fff5df;
+  color: #16120d;
+  box-shadow: 0 0 0 5px #f69a513f,0 0 28px #ffa34c91;
+}
+.mapTop,.mapFoot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding: 14px 18px;
+  font: 11px var(--mono);
+  color: #bdcfe1;
+  pointer-events: none;
+}
+.mapTop { top:0; background: linear-gradient(#060914ba,transparent); }
+.mapTop > :first-child { color:#fff1df; letter-spacing:.25em; font-weight:bold; }
+.mapFoot { bottom:0; background:linear-gradient(transparent,#060914d6); }
+.mapFoot a, .mapFoot button { pointer-events: auto; font-size: 10px; color: #b2c7d7; }
+#uniReset, #refreshWar, #watchLast { min-height: 32px; padding: 4px 10px; font-size: 11px; }
+#warFilm {
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  padding-bottom: 17%;
+  background: linear-gradient(transparent 25%,#030714dd 83%);
+}
+#warFilm b { font-size: clamp(27px,4vw,47px); letter-spacing: .08em; margin: 10px; }
+.warDesk { border-left: 1px solid var(--hair); padding: 22px; display: grid; align-content: center; gap: 13px; }
+.warScore b { font-size: 18px; color: #ff968a; }
+.warScore b+b { color: #d6a8ff; }
+#warTrack { display:grid; grid-template-columns:repeat(9,1fr); gap:4px; }
+#warTrack i { height:4px; background:var(--t); transform:skewX(-20deg); }
+#lastWinner { font:11px var(--mono); color:#aabed1; }
+#frontList { display:grid;grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+#frontList button { padding: 9px 8px; text-align:left; border-radius:5px; min-width:0; }
+#frontList b, #frontList small { display:block; }
+#ops #frontList small { color:var(--t); font-size:10px; margin-bottom:4px; }
+#frontList [aria-pressed=true] { background: #302520; border-color: var(--gold); color: var(--gold); }
+#sectorInfo { border-left:2px solid var(--t); padding:6px 12px; background:#0d1d2c; }
+#ops #sectorInfo h2 { font-size: 23px; }
+#ops #opControl { color:var(--t); }
+#influenceStats { font: 12px var(--mono); color:#bcd3e8; }
+#ops #warRules { font-size: 13px; }
+.opsSection { padding: clamp(16px,3vw,30px); }
+#missionGrid, #medalList, #frameList, .statsGrid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+}
+#missionGrid { margin:20px auto 14px; }
+#missionGrid button {
+  display:grid;
+  align-content:start;
+  text-align:left;
+  gap: 6px;
+  padding: 15px;
+  background: linear-gradient(130deg,#142a3d,#0c1928);
+}
+#missionGrid button.today {
+  grid-column:1/-1;
+  background:linear-gradient(110deg,#35231b,#1d1b20);
+  border-color:#795335;
+}
+#missionGrid button:enabled:hover { filter:brightness(1.2); }
+#missionGrid button b { font-size:18px; color:#f0f6ff; }
+#missionGrid button span { font:normal 13px/1.45 Arial,sans-serif; }
+#missionGrid button em { color:#8decdb; font:11px var(--mono); }
+#normalGame { width:100%; min-height:42px; }
+.opsProfileTop { display:grid;grid-template-columns:68px 1fr;align-items:center;gap:17px; }
+#rankMark {
+  font: 800 32px/76px var(--mono);
+  text-align:center;
+  clip-path: polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);
+}
+#profileName { overflow-wrap:anywhere; }
+#rankLine { background:#233344; height:5px; margin:20px 0; }
+#rankLine i { display:block; height:100%; background:linear-gradient(90deg,#729fff,#8cecff); }
+.statsGrid { grid-template-columns: repeat(3,minmax(0,1fr)); gap:1px; border:1px solid var(--hair); background:var(--hair); }
+.statsGrid div { background:#0d1b2a; padding:14px; }
+.statsGrid b,.statsGrid span { display:block; }
+.statsGrid b { font: bold 22px var(--mono); }
+.statsGrid span { font-size:12px; color:#aec2d8; margin-top:4px; }
+#medalList span { font-size:13px; color:#819ab3; }
+#medalList .earned { color:var(--gold); }
+#frameList { grid-template-columns:repeat(4,minmax(0,1fr)); }
+#frameList button { padding:10px 4px; color:var(--insignia); border-bottom:3px solid var(--insignia); }
+#frameList [aria-pressed=true] { border-color: var(--insignia); background:#203649; }
+#ops #frameList small { display:block; color:#adc2d8; margin-top:5px; font-size:10px; }
+#adminForm { display:grid; gap:14px; }
+#adminState { margin:14px 0; color:#93e5d7; }
+#adminForm label { font-size:13px; color:#ccdfef; }
+#adminForm textarea, #adminForm select {
+  display:block;
+  margin-top:6px;
+  width:100%;
+  background:#06111c;
+  border:1px solid #33495f;
+  border-radius:5px;
+  color:white;
+  font:15px Arial,sans-serif;
+  padding:10px;
+  resize:vertical;
+}
+.pauseGames { display:flex; align-items:center; line-height:1.55; }
+.pauseGames input { margin-right:10px; accent-color:var(--gold); }
+@media (max-width:780px) {
+  #worldPage { grid-template-columns:minmax(0,1fr); }
+  #orbitView { max-width:460px; }
+  .warDesk { padding:16px; border-left:0; border-top:1px solid var(--hair); }
+  #frontList button { min-height:48px; }
+  #ops .opsTabs { padding:0 6px; }
+  #ops .opsTabs button { padding:3px 8px; font-size:12px; }
+  #frameList { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .opsTop,.mapFoot,.mapTop { padding:10px 12px; }
+  #meshState { font-size:10px; }
+}
+@media (max-width:530px) {
+  #missionGrid { grid-template-columns:1fr; }
+  .statsGrid div { padding:10px; }
+  #ops .opsTabs button { font-size:11px; padding:3px 5px; }
+  #ops .opsTabs { justify-content:space-between; }
+  #sectorPins button { width:30px; height:30px; }
+  #netSync { font-size:10px; }
+  #opsTitle { font-size:10px; }
+}
+
+/* Controles de cámara y estado de la misión */
+.uniTools { display: flex; gap: 5px; }
+.mapFoot .uniTools button { min-width: 32px; min-height: 32px; padding: 3px 7px; }
+.mapFoot #uniMinus, .mapFoot #uniPlus { font-size: 15px; }
+#pendingTarget { font: 11px/1.5 var(--mono); color: #ffce90; }
+#briefTitle { cursor: pointer; }
+#briefObjective { display: block; padding: 6px 0; color: #d3e2ec; font: 13px/1.45 Arial,sans-serif; }
+#opBrief[open] { background: #131f2e; padding: 8px; }
+#ops .opsTop { position: sticky; top: 0; background: #0c1622; z-index: 3; }
+#ops .opsTabs { position: sticky; top: 54px; background: #0c1622; z-index: 3; }
+#ops button:focus-visible { outline: 2px solid #ffc07b; outline-offset: -2px; }
+#ops .warDesk button { overflow-wrap: anywhere; }
+#ops .warDesk .netBar { flex-wrap: wrap; }
+@media (min-width: 781px) and (max-height: 835px) {
+  #orbitView { max-width: min(660px,78vh); }
+  .warDesk { gap: 9px; padding: 16px; }
+  #frontList button { padding: 6px; }
+  #ops #sectorInfo h2 { margin: 4px 0 8px; }
+  #ops #warRules { font-size: 12px; }
+}
+@media (max-width: 780px) {
+  #ops .opsTabs { top: 53px; }
+  .warSpace { padding-bottom: 32px; }
+  .mapFoot { padding: 4px 10px 7px; flex-wrap: wrap; gap: 4px; }
+  .mapFoot .uniTools button { min-width: 28px; min-height: 30px; }
+  .mapFoot a { font-size: 9px; }
+  #ops .warDesk { gap: 10px; }
+  #orbitView { touch-action: pan-y; }
+  #ops .warDesk { padding: 14px; }
+}
+@media (max-width: 375px) {
+  #ops .warDesk { padding: 10px; }
+  .warScore b { font-size: 15px; }
+  #frontList b { font-size: 11px; }
+  .mapFoot { padding: 5px 8px; }
+  #meshState { order: 2; }
+  .warSpace { padding-bottom: 46px; }
+  #ops .opsTabs button { padding: 2px 3px; font-size: 10px; }
+}
