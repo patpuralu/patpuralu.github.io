@@ -1,0 +1,69 @@
+/* Vista polar a tamaño del tablero. Los controles de salida quedan fuera del lienzo. */
+#radar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 9;
+  display: grid;
+  grid-template-rows: 40px minmax(0,1fr) 32px;
+  padding: 8px 18px;
+  background: radial-gradient(ellipse at 50% 50%, #0c2d3f, #030c16 78%);
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+#radar .line { border-bottom: 1px solid #264352; padding-bottom: 6px; }
+#radarTitle { color: #97e8f4; margin-right: auto; font-size: 11px; }
+#radar .line button { width: 35px; min-height: 31px; margin-left: 6px; font-size: 18px; padding: 0; }
+#radarSize[aria-pressed=true] { border-color: #9ce8ff; }
+.radarBody { min-height: 0; display: grid; grid-template-columns: minmax(0,1fr); align-items: center; }
+#scope {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  justify-self: center;
+  cursor: crosshair;
+}
+#radarCities { display: none; }
+#radar.listed .radarBody { grid-template-columns: minmax(0,1fr) min(258px,46%); }
+#radar.listed #radarCities {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 5px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 6px;
+}
+#radarCities button {
+  color: var(--t);
+  font: bold 11px var(--mono);
+  min-height: 33px;
+  padding: 4px;
+  border-radius: 3px;
+  background: #0a1a29;
+}
+#radarCities button[aria-pressed=true] { background: #1c344b; border-color: var(--t); }
+.echoLine { display: flex; align-items: center; border-top: 1px solid #264352; font: 12px var(--mono); }
+#sighting { color: var(--t); margin-right: 12px; font-weight: bold; }
+#echoDetails { color: #b6d6ee; }
+#radarNote { color: #90e2d7; font: 11px var(--mono); margin: 0 0 0 auto; }
+
+@media (max-width: 1150px) {
+  #radarNote { display: none; }
+}
+@media (max-width: 780px) {
+  #radar {
+    padding: 4px 9px;
+    grid-template-rows: 33px minmax(0,1fr) 26px;
+  }
+  .echoLine { font-size: 10px; }
+  #radar.listed .radarBody { grid-template-columns: minmax(0,1fr); }
+  #radar.listed #scope { display: none; }
+  #radar.listed #radarCities { grid-template-columns: repeat(auto-fit,minmax(98px,1fr)); }
+  #radarCities button { min-height: 36px; font-size: 10px; }
+}
+.radarBody { grid-template-rows: minmax(0,1fr); }
+#scope { min-height: 0; min-width: 0; }

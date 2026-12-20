@@ -1,0 +1,105 @@
+/* Balizas de superficie */
+#stage #pins { z-index: 3; }
+#pins .pin {
+  width: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  height: 32px;
+  padding: 0;
+  pointer-events: auto;
+  overflow: visible;
+  background: none;
+  color: var(--t);
+}
+#pins .pin strong {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  color: #fff;
+  font: bold 15px var(--mono);
+  border-radius: 0;
+  background: var(--t);
+  clip-path: polygon(25% 1%,75% 1%,100% 50%,75% 99%,25% 99%,0 50%);
+  position: relative;
+  isolation: isolate;
+}
+#pins .pin strong::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  top: 2px; left: 2px; right: 2px; bottom: 2px;
+  clip-path: inherit;
+  background: #0a1724;
+  border: none;
+  border-radius: 0;
+  z-index: -1;
+  animation: none;
+  opacity: 1;
+}
+#pins .pin[data-t="0"] { --t: #aed2e3; }
+#pins .pin[data-t="0"] strong { clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%); }
+#pins .pin span {
+  position: absolute;
+  left: 50%;
+  top: 35px;
+  transform: translateX(-50%);
+  color: var(--t);
+  background: #050c16ef;
+  text-shadow: none;
+  font: 700 10px var(--mono);
+  padding: 3px 6px;
+  pointer-events: none;
+}
+#pins .pin i {
+  position: absolute;
+  right: -7px;
+  top: -5px;
+  color: var(--t);
+  background: #05131e;
+  border: 1px solid currentColor;
+  font: bold 9px var(--mono);
+  padding: 1px 3px;
+  border-radius: 2px;
+}
+#pins .pin b { position: absolute; bottom: -1px; left: 0; height: 2px; background: var(--t); }
+#pins .pin.guard i { background: #91faff; color: #021522; }
+#pins .pin.damaged i { color: #ffcf69; }
+#pins .pin.compact span, #pins .pin.compact b { display: none; }
+#pins .pin.compact strong { transform: scale(.86); }
+#pins .pin:not([data-change])::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  left: 50%;
+  top: 50%;
+  width: var(--leader, 0px);
+  height: 1px;
+  background: var(--t);
+  opacity: .8;
+  transform-origin: left center;
+  transform: rotate(var(--bearing, 0rad));
+  z-index: -1;
+}
+#pins .pin[aria-pressed=true] strong::before,
+#pins .pin:hover strong::before,
+#pins .pin.origin strong::before { background: var(--t); }
+#pins .pin[aria-pressed=true] strong,
+#pins .pin:hover strong,
+#pins .pin.origin strong { color: #081121; }
+#pins .pin[aria-pressed=true],
+#pins .pin.chosen,
+#pins .pin.targetable,
+#pins .pin.dropReady,
+#pins .pin.available { filter: drop-shadow(0 0 6px var(--t)); outline: 1px solid var(--t); outline-offset: 3px; }
+#pins .pin.targetable, #pins .pin.dropReady, #pins .pin.available { outline-color: #79f8ff; }
+#pins .pin.actor i { color: #fff; background: #c64035; }
+#pins .pin.actor { filter: drop-shadow(0 0 8px #f86b3d); }
+#pins .pin[data-change] i { display: none; }
+#paths path { stroke: #91c8db75; stroke-width: 1; fill: none; stroke-dasharray: 4 5; }
+#paths path.active { stroke: #eee; stroke-width: 1.8; }
+@media (max-width: 510px) {
+  #pins .pin span { top: 31px; font-size: 9px; padding: 2px; }
+  #pins .pin strong { width: 28px; height: 28px; font-size: 13px; }
+}

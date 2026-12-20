@@ -1,0 +1,17 @@
+/* Clasificación global: panel público, bilingüe y coherente con la interfaz táctica. */
+.leaderboardOpen { width:100%; }
+.leaderboardPanel { display:grid; gap:10px; margin-top:8px; padding:14px; border:1px solid #354c65; border-radius:7px; background:linear-gradient(145deg,#0d1b2a,#08111d); }
+.leaderboardPanel[hidden] { display:none !important; }
+.leaderboardPanel h3 { margin:0; color:#edf6ff; font-size:clamp(20px,2.5vw,26px); }
+.leaderboardIntro { margin:0; color:#aebfd0; font-size:12px; }
+.leaderboardStatus { padding:9px 10px; border-left:2px solid #647b91; background:#0b1723; color:#c5d5e4; font-size:11px; }
+.leaderboardStatus[data-state="ok"] { border-color:#62c89a; color:#b9f1d5; }
+.leaderboardStatus[data-state="error"] { border-color:#e07878; color:#ffc0c0; }
+.leaderboardStatus[data-state="empty"] { border-color:#d5a34b; color:#f0d7a8; }
+.leaderboardTableWrap { overflow-x:auto; border:1px solid #263d54; border-radius:5px; }
+.leaderboardTable { width:100%; border-collapse:collapse; color:#e7f0f8; font-size:12px; }
+.leaderboardTable th { padding:11px 12px; color:#9fb8ce; background:#102136; text-align:left; font:10px var(--mono); letter-spacing:.1em; text-transform:uppercase; }
+.leaderboardTable td { padding:11px 12px; border-top:1px solid #1e3348; }
+.leaderboardTable tbody tr:nth-child(even) { background:#0c1927; }
+.leaderboardTable th:last-child, .leaderboardTable td:last-child { text-align:right; }
+.leaderboardPoints { color:#d5c2ff; font-weight:700; font-variant-numeric:tabular-nums; }

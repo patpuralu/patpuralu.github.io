@@ -1,0 +1,320 @@
+/* Navegación común. Cada pantalla ocupa todo el ancho del panel de mando. */
+#intro > * { min-width: 0; }
+#intro .netTag, .netDialog .netTag, #setupMode {
+  font: bold 10px var(--mono);
+  color: #8cdaef;
+  letter-spacing: .12em;
+}
+
+.netBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.netIcon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+#intro .modeBack, #netExit, .netDialog .netBar button {
+  min-height: 34px;
+  padding: 6px 10px;
+  border-color: #354d64;
+  border-radius: 6px;
+  background: #101f30;
+  color: #cde2f3;
+  font-size: 11px;
+  white-space: nowrap;
+}
+#intro .modeBack::before { content: "←"; margin-right: 7px; color: #83d8f6; }
+#intro .modeBack:hover, #netExit:hover, .netDialog .netBar button:hover {
+  border-color: #91ddef;
+  background: #1a3446;
+}
+
+.modeSelect, #onlinePanel, #onlineExisting, #onlineActions, #onlineRegister,
+#onlinePanel form, #recoveryPanel, #recoveryReveal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.modeSelect h2, #onlinePanel h2 { margin: 3px 0 8px; }
+#intro .modeChoice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  min-height: 83px;
+  padding: 15px;
+  border-radius: 8px;
+  background: linear-gradient(110deg,#172b40,#0c1726);
+}
+#intro .modeChoice b { display: block; color: #eff7ff; font-size: 16px; }
+.modeChoice > span > span {
+  display: block;
+  margin-top: 5px;
+  color: #b6cbdd;
+  font-size: 12px;
+  font-weight: normal;
+  line-height: 1.45;
+}
+.modeChoice .netIcon { color: #b3cde6; width: 25px; height: 25px; }
+.modeChoice::after { content: '›'; margin-left: auto; font-size: 22px; }
+#intro .netChoice { background: linear-gradient(110deg,#133545,#0b1c2a); border-color: #326578; }
+.netChoice .netIcon, .netChoice::after { color: #81ecff; }
+#intro .modeChoice:enabled:hover { border-color: #8ee8ff; filter: brightness(1.2); }
+
+/* Aviso, identificación y acciones del comandante. */
+#onlinePanel { gap: 15px; }
+#onlinePanel h2 { font-size: clamp(26px,2.1vw,32px); margin: 0; }
+.netBeta, .netProfile, #pendingOnline, #recoveryReveal {
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid #2e485d;
+}
+.netBeta {
+  display: flex;
+  gap: 11px;
+  padding: 11px 12px;
+  background: #a8731c14;
+  border-color: #8c683c87;
+  color: #ffd18b;
+  font-size: 13px;
+}
+.netBeta span, #recoveryReveal span, #accountHelp, #netRound {
+  display: block;
+  margin-top: 4px;
+  font: 12px/1.45 Arial, sans-serif;
+  color: #b8cddd;
+}
+.netBeta span { color: #ddcfb6; }
+.netProfile {
+  display: grid;
+  grid-template-columns: 41px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(110deg,#142c40,#0c1929);
+}
+#netAvatar {
+  text-align: center;
+  color: #b6f2ff;
+  background: linear-gradient(140deg,#286583,#19324f);
+  clip-path: polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);
+  font: 800 20px/46px var(--mono);
+}
+.netProfile small, #pendingOnline small {
+  display: block;
+  color: #97b6cc;
+  font: bold 10px var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.netProfile b { display: block; margin-top: 4px; font-size: 17px; overflow-wrap: anywhere; }
+.netProfile div:last-child { text-align: right; }
+#netPoints { color: #8beaff; font: bold 20px var(--mono); }
+#pendingOnline {
+  padding-top: 6px;
+  background: linear-gradient(100deg,#132233,#091624);
+  border-left: 3px solid var(--t);
+}
+#pendingOnline small { color: var(--t); }
+#netFaction { font-size: 20px; letter-spacing: -.025em; }
+#discardOnline {
+  font: bold 11px Arial,sans-serif;
+  color: #ffaba3;
+  border: 0;
+  background: transparent;
+  padding: 0 2px;
+}
+#discardOnline:enabled:hover { text-decoration: underline; }
+#pendingOnline .netPrimary { margin-top: 12px; min-height: 43px; }
+#onlinePanel .netPrimary, .netBoard, #playOnline.newGame {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 49px;
+  width: 100%;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+  border-radius: 7px;
+}
+#onlinePanel .netPrimary {
+  background: linear-gradient(110deg,#99eeff,#61cdec);
+  color: #051823;
+  border-color: #a6efff;
+}
+#onlinePanel .netPrimary:enabled:hover { filter: brightness(1.12); }
+#playOnline::before, #continueOnline::before {
+  content: "";
+  border-style: solid;
+  border-width: 6px 0 6px 10px;
+  border-color: transparent transparent transparent currentColor;
+}
+#onlinePanel #playOnline.newGame {
+  min-height: 40px;
+  background: #112133;
+  color: #d7edff;
+  border-color: #405669;
+  font-size: 12px;
+}
+#playOnline.newGame::before { content: "+"; border: 0; font-size: 18px; }
+.netBoard {
+  border-color: #5d5680;
+  background: linear-gradient(110deg,#28233f,#161e33);
+  color: #e9dcff;
+  font-size: 12px;
+}
+.netBoard .netIcon, #rankTitle { color: #d4b8ff; }
+.netBoard:enabled:hover { border-color: #bd9fef; background: #302748; }
+#matchBoard, #setupBoard, #resultBoard { margin-top: 10px; min-height: 40px; }
+#matchBoard { font-size: 11px; }
+#play.planning #matchBoard, #play.preparing #matchBoard { display: none; }
+.netLink { min-height: 34px; background: transparent; color: #aec8da; border: 0; }
+.netLink:enabled:hover { color: white; text-decoration: underline; background: transparent; }
+
+/* Cuenta y recuperación */
+.netSwitch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 7px;
+  background: #050e19;
+  border: 1px solid #283c51;
+}
+.netSwitch button { border-color: transparent; background: transparent; padding: 2px 6px; }
+.netSwitch [aria-pressed=true] {
+  border-color: #3a647e;
+  color: #b2eeff;
+  background: #163247;
+}
+#onlinePanel form, #recoveryPanel { gap: 8px; }
+#onlinePanel label { font: bold 12px Arial,sans-serif; color: #c3d6e8; }
+#onlinePanel input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  font: 16px Arial,sans-serif;
+  padding: 9px 11px;
+  color: white;
+  border-radius: 6px;
+  border: 1px solid #38506a;
+  background: #060f1b;
+  margin-bottom: 5px;
+}
+#onlinePanel input:focus { outline: 2px solid #89e5ff; outline-offset: 1px; }
+#recoveryReveal { background: #162437; }
+#recoveryValue { white-space: normal; overflow-wrap: anywhere; user-select: all; color: #9cecff; }
+.netMessage, #rankStatus {
+  padding: 10px 12px;
+  color: #b7e5ff;
+  background: #101f2d;
+  border-radius: 5px;
+  font-size: 13px;
+}
+.netMessage[data-error=true], #netError { color: #ffb6ab; background: #361c23; }
+#netSetup, #netHud { margin: 10px 0; }
+#netSetup, #netSetup label { display: flex; align-items: center; gap: 5px; }
+#netSetup { justify-content: space-between; font-size: 13px; color: #bdd9ec; }
+#netReward, #netAward { color: #92ecff; font: bold 12px var(--mono); }
+#netSetup input { accent-color: #85dff8; width: 17px; height: 17px; }
+#netHud { margin-top: 0; padding-bottom: 9px; border-bottom: 1px solid #2a4052; }
+#netSync { font: bold 11px var(--mono); color: #92e8ff; }
+#netSync::before {
+  content: "";
+  display: inline-block;
+  margin-right: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+#netSync[data-wait=true] { color: #ffc98c; }
+#netReload, #netError { margin-top: 8px; width: 100%; }
+#netAward { margin: 10px 0; padding: 12px; background: #10293b; font-size: 15px; }
+
+/* La clasificación usa un solo diálogo desde el menú, la partida y el resultado. */
+dialog.netDialog { width: min(460px,92vw); max-height: 90vh; padding: 24px; overflow: auto; }
+dialog.netDialog::before { background: #b59bec; }
+dialog.netDialog::backdrop { background: #020711cc; backdrop-filter: blur(6px); }
+.netDialog h2 { font-size: 27px; margin: 18px 0; }
+.rankScroll { max-height: 50vh; overflow-y: auto; }
+#rankTable { width: 100%; border-collapse: collapse; }
+#rankTable th, #rankTable td {
+  text-align: left;
+  padding: 13px 12px;
+  border-bottom: 1px solid #243b51;
+  font: bold 15px Arial,sans-serif;
+  overflow-wrap: anywhere;
+}
+#rankTable th {
+  position: sticky;
+  top: 0;
+  color: #9ebcd6;
+  background: #101e2d;
+  font: bold 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+#rankTable tr > :last-child { text-align: right; font-family: var(--mono); }
+#rankTable td:last-child { color: #92eaff; }
+#rankTable .mine td { background: #123247; }
+#rankTable .mine td:first-child { box-shadow: inset 3px 0 #92eaff; }
+#refreshLeaderboard { width: 100%; margin-top: 17px; }
+#netConfirm .netBar { margin-top: 24px; justify-content: flex-end; }
+#netConfirm #netAccept { color: #ffb3ab; border-color: #954843; background: #371c26; }
+
+@media (max-width: 780px) {
+  #intro { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  #onlinePanel { gap: 12px; }
+  .netProfile { gap: 8px; padding: 12px; }
+  .netProfile b { font-size: 15px; }
+  .netDialog { padding: 16px; }
+  #intro .modeBack, #netExit, #discardOnline, #onlinePanel button { min-height: 40px; }
+}
+
+/* Controles durante la campaña y separación compatible con navegadores antiguos. */
+#netSync { margin-right: auto; }
+#cinemaToggle {
+  padding: 5px 8px;
+  min-height: 34px;
+  font-size: 11px;
+  margin-right: 5px;
+}
+#cinemaToggle::before { content: '○'; margin-right: 4px; }
+#cinemaToggle[aria-pressed=true] {
+  border-color: #376878;
+  background: #103341;
+  color: #9deafa;
+}
+#cinemaToggle[aria-pressed=true]::before { content: '●'; }
+.netBoard, .netBeta, #intro .modeChoice, #onlinePanel .netPrimary, #onlinePanel #playOnline.newGame { gap: 0; }
+.netBoard .netIcon, .netBeta .netIcon, #continueOnline::before, #playOnline::before { margin-right: 10px; }
+#intro .modeChoice .netIcon { margin-right: 14px; }
+#netConfirm #netAccept { margin-left: 8px; }
+#intro .levelHint { min-width: 0; }
+@media (max-width: 400px) {
+  #netHud .netBar { gap: 3px; }
+  #netSync { font-size: 10px; }
+  #netExit, #cinemaToggle { font-size: 10px; padding: 5px 7px; }
+  #intro #levels button { font-size: 10px; }
+}
+#netSkip {
+  width: 100%;
+  margin-top: 8px;
+  min-height: 34px;
+  font-size: 11px;
+  color: #a7eaff;
+}

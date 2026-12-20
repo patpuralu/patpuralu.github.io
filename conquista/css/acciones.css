@@ -1,0 +1,293 @@
+/* Identidad de la portada y selector de dificultad */
+
+.wordmark {
+  font: 900 15px var(--mono);
+  letter-spacing: .08em;
+  color: #e3edf8;
+  margin-right: 16px;
+  padding-right: 16px;
+  border-right: 1px solid #405065;
+  line-height: 32px;
+}
+
+.wordmark em {
+  font-style: normal;
+  color: var(--a);
+}
+
+#back {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: #b9d1e4;
+  font: 700 12px Arial;
+  white-space: nowrap;
+  padding: 0 6px;
+}
+
+#back:hover {
+  color: white;
+}
+
+body {
+  background-color: #04080d;
+  background-image: linear-gradient(90deg, #ffffff03 1px, transparent 1px), linear-gradient(#ffffff03 1px, transparent 1px), radial-gradient(ellipse at 12% 25%, #99273624, transparent 58%), radial-gradient(ellipse at 89% 78%, #58329a26, transparent 56%);
+  background-size: 46px 46px, 46px 46px, cover, cover;
+}
+
+.field, aside, dialog {
+  border-radius: 6px;
+}
+
+.levels {
+  padding: 0;
+  margin: 20px 0 0;
+  border: none;
+  min-width: 0;
+}
+
+.levels legend, #transfer label, #routes {
+  font: 700 10px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+}
+
+#levels, .transfer-tabs {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+#levels button, .transfer-tabs button {
+  flex: 1;
+  padding: 0 4px;
+}
+
+#levels button[aria-pressed=true], .transfer-tabs button[aria-pressed=true] {
+  color: var(--a);
+  border-color: var(--a);
+  background: #16202e;
+}
+
+#levelHint, #forecast, #comboInfo {
+  font-size: 13px;
+  color: #b6cadd;
+  line-height: 1.38;
+  margin: 9px 0;
+}
+
+#levelHint {
+  min-height: 36px;
+}
+
+#red {
+  margin-top: 12px;
+}
+
+.pick {
+  min-height: 76px;
+}
+
+/* Daño de superficie y órdenes disponibles */
+
+#scars {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#damage {
+  float: right;
+  color: #ffc16d;
+  letter-spacing: .8px;
+  font: 700 11px var(--mono);
+  margin-top: 4px;
+}
+
+#combo {
+  width: 100%;
+  padding: 5px 8px;
+  min-height: 38px;
+  margin-top: 7px;
+  color: var(--a);
+  border-color: var(--a);
+}
+
+#comboInfo {
+  font: 12px/1.45 var(--mono);
+  color: #c7d7e8;
+}
+
+#routes {
+  display: block;
+  margin: 11px 0 8px;
+}
+
+#transfer {
+  margin-top: 10px;
+  padding: 12px;
+  background: #060d16;
+  border: 1px solid #334455;
+  border-radius: 4px;
+}
+
+#destination {
+  width: 100%;
+  padding: 7px 10px;
+  margin-top: 6px;
+  background: #111f2e;
+  border: 1px solid #40516a;
+  color: white;
+  font: 14px Arial;
+}
+
+#amountBox {
+  display: flex;
+  align-items: center;
+  margin: 10px 0;
+  gap: 10px;
+}
+
+#amount {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--a);
+}
+
+#quantity {
+  font: 700 16px var(--mono);
+  color: var(--a);
+}
+
+#cancel {
+  width: 100%;
+  margin-top: 6px;
+}
+
+#send {
+  min-height: 37px;
+}
+
+#jump {
+  margin-bottom: 0;
+}
+
+#plan {
+  min-height: 50px;
+  margin-bottom: 8px;
+}
+
+#events {
+  min-height: 42px;
+}
+
+.feed {
+  padding-top: 10px;
+  margin-top: 14px;
+}
+
+.detail {
+  padding: 14px 0;
+}
+
+.turn {
+  margin: 8px 0 12px;
+}
+
+#player {
+  letter-spacing: .7px;
+}
+
+@media (min-width: 781px) {
+  .field {
+    position: sticky;
+    top: 10px;
+    align-self: start;
+    height: clamp(580px, 81vh, 890px);
+  }
+
+}
+
+@media (max-width: 950px) {
+  .wordmark {
+    display: none;
+  }
+
+  #round, #player {
+    font-size: 10px;
+    letter-spacing: .25px;
+  }
+
+}
+
+@media (max-width: 780px) {
+  .levels {
+    margin-top: 6px;
+  }
+
+  #levelHint {
+    min-height: auto;
+    margin: 6px 0;
+  }
+
+  #red {
+    margin-top: 3px;
+  }
+
+  .pick {
+    min-height: 62px;
+  }
+
+  #back {
+    font-size: 11px;
+    padding: 0;
+  }
+
+  #plan {
+    min-height: 0;
+  }
+
+}
+
+@media (max-width: 510px) {
+  .brand svg {
+    display: none;
+  }
+
+  .brand>div {
+    margin: 0;
+  }
+
+  nav button {
+    padding: 0 6px;
+  }
+
+  .brand h1 {
+    font-size: 15px;
+  }
+
+  .brand b {
+    font-size: 8px;
+  }
+
+}
+
+@media (max-width: 400px) {
+  #restart span {
+    display: none;
+  }
+
+  #restart:after {
+    content: "↻";
+    font-size: 17px;
+  }
+
+  nav button {
+    padding: 0 5px;
+  }
+
+}

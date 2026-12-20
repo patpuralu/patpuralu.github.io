@@ -1,0 +1,177 @@
+/* Previsión conjunta de fuego de apoyo y tropas en tierra. */
+.attackMode {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin: 12px 0;
+}
+#assault .attackMode button {
+  min-height: 38px;
+  padding: 8px 2px;
+  margin: 0;
+  min-width: 0;
+  font-size: 13px;
+}
+.attackMode button[aria-pressed=true],
+.navGrid button[aria-pressed=true] {
+  border-color: var(--ice);
+  color: #cefcff;
+  background: #123849;
+}
+.attackMode small {
+  grid-column: 1 / -1;
+  font: 11px/1.5 var(--mono);
+  text-transform: none;
+  color: #b7c8db;
+  letter-spacing: 0;
+}
+.longRail .unitRail b {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 10px;
+  border-radius: 2px;
+}
+.longRail .unitRail b + b { margin-left: 1px; }
+.longRail .unitRail b:not(.head) { font-size: 0; }
+.longRail .unitRail b.head { color: #07151c; }
+
+/* Vista de navegación. El mapa y la lista comparten el destino. */
+.navOptions {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto;
+  gap: 9px;
+}
+.navOptions > strong { font-size: 17px; }
+.navOptions > button:first-of-type { min-height: 32px; color: var(--ice); }
+.navOptions > :nth-child(n+3) { grid-column: 1/-1; }
+.navGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-height: min(34vh, 295px);
+  gap: 5px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #3a566e transparent;
+}
+.navGrid button {
+  text-align: left;
+  min-height: 49px;
+  padding: 7px 10px;
+  border-left: 3px solid #90abbd;
+  font-size: 14px;
+}
+.navGrid button[data-t="1"] { border-left-color: #ff8473; }
+.navGrid button[data-t="2"] { border-left-color: #bd89ff; }
+.navGrid small {
+  display: block;
+  font: 10px var(--mono);
+  color: #a4bbcf;
+  margin-top: 3px;
+  letter-spacing: .4px;
+}
+.navOptions .danger { color: #ffb078; }
+#spacePanel .navOptions p { margin: 0; }
+#spacePanel .navOptions .action { margin: 0; min-height: 43px; }
+.attackMode.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.attackMode button span { display: block; font: 10px var(--mono); margin-top: 5px; }
+#spacePanel .deckJump { width: 100%; margin-top: 6px; color: var(--ice); }
+
+/* La escena conserva el encuadre panorámico y se estrecha en vertical. */
+#cinema {
+  contain: layout paint;
+  position: fixed;
+  top: 0; right: 0; bottom: 0; left: 0;
+  display: grid;
+  place-items: center;
+  z-index: 9999;
+  background: #010308;
+  color: #fff;
+  touch-action: none;
+}
+#wideScreen {
+  position: relative;
+  width: min(100vw, 176.35vh);
+  height: min(82vh, 46.5vw);
+  overflow: hidden;
+  background: #02040b;
+}
+#reel {
+  object-fit: fill;
+  pointer-events: none;
+  transform: translateZ(0);
+  background: #02040b;
+}
+#film, #reel, .filmShade { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.filmShade {
+  top: auto;
+  bottom: 0;
+  height: 34%;
+  background: linear-gradient(transparent, #010612d4);
+  pointer-events: none;
+}
+.filmMeta, .filmLoad { position: absolute; bottom: 7%; display: grid; gap: 6px; }
+.filmMeta { left: 5%; max-width: 64%; }
+.filmLoad { right: 5%; text-align: right; }
+#cinema small { color: #a7eaff; font: bold clamp(9px, 1vw, 14px) var(--mono); letter-spacing: .13em; }
+#filmTitle { font: 800 clamp(16px, 2.25vw, 34px)/1.13 Arial, sans-serif; }
+#filmCount { font: bold clamp(16px, 2vw, 32px) var(--mono); }
+.filmProgress { position: absolute; bottom: 0; width: 100%; background: #263248; }
+#filmBar { will-change: transform; transform-origin: left; height: 2px; background: var(--a); }
+#filmSkip { position: absolute; right: 3%; top: 2.5%; background: #030814a8; min-height: 36px; }
+body.showFilm { overflow: hidden; }
+
+/* Al reproducir vídeo se evita componer las capas del mapa. */
+body.showFilm .shell { visibility: hidden; }
+@media (max-width: 580px) {
+  #cinema small { font-size: 8px; }
+  #filmCount { font-size: 15px; }
+  #wideScreen { overflow: visible; }
+  .filmMeta, .filmLoad { top: calc(100% + 13px); bottom: auto; }
+  .filmMeta { left: 4%; }
+  .filmLoad { right: 4%; }
+  #filmTitle { font-size: 15px; }
+}
+
+/* Misión tutorial */
+#training {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 9px;
+  padding: 11px 12px;
+  font-size: 14px;
+  color: #b6f0ff;
+  background: linear-gradient(110deg, #123746, #0d1828);
+  border-color: #37667a;
+}
+#training small { font-size: 10px; color: #81c8dc; }
+#lesson {
+  padding: 10px 13px;
+  margin: 0 0 13px;
+  background: linear-gradient(115deg,#113346,#0b1724);
+  border: 1px solid #31627a;
+  border-radius: 6px;
+}
+#lessonStep { color: #8fe6ff; }
+#lessonBar { display: block; width: 100%; height: 3px; margin: 5px 0 9px; accent-color: #79ebff; }
+#lesson h3 { margin: 0; font-size: 17px; }
+#lesson p { margin: 7px 0 6px; font-size: 14px; color: #daeefa; line-height: 1.37; }
+#lesson p#lessonError { color: #ffba8d; font-weight: bold; }
+#lesson button { font-size: 11px; min-height: 27px; padding: 4px 7px; color: #bdefff; }
+#lesson .line { flex-wrap: wrap; }
+.training aside { justify-content: flex-start; }
+.training .feed, .training .line.turn, .training #end:disabled { display: none; }
+.training .detail { margin-top: 12px; padding-top: 12px; }
+.training .guided:enabled {
+  outline: 2px solid #76e5ff;
+  outline-offset: 2px;
+  box-shadow: 0 0 15px #48d8ff43;
+}
+@media (max-width:780px) {
+  #lesson button { min-height: 34px; }
+  #training { grid-column: 1/-1; }
+  #lesson p { font-size: 13px; }
+}

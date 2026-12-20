@@ -1,0 +1,140 @@
+/* Tarjeta del juego dentro del portfolio. No precarga el vídeo ni el modelo. */
+.conquest-link {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: block;
+  scroll-margin-top: 98px;
+  max-width: 478px;
+  margin: 18px 0;
+  border: 1px solid #49576c;
+  border-radius: 6px;
+  background: #070e19;
+  color: #f3f8ff;
+  text-decoration: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.conquest-link img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 76% 50%;
+  transition: transform .48s ease;
+}
+
+.conquest-link::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #030a16f2, #030915a6 35%, transparent 76%),
+    linear-gradient(0deg,#030814ee,transparent 42%);
+}
+
+.conquest-link:hover,
+.conquest-link:focus-visible {
+  border-color: #bda2ff;
+  box-shadow: 0 0 22px #a873ff23;
+}
+
+.conquest-link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.conquest-link .game-banner {
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+  padding: 18px 18px 10px;
+}
+
+.conquest-link small {
+  color: #b7dfff;
+  font: 600 10px ui-monospace, monospace;
+  letter-spacing: .16em;
+}
+
+.conquest-link strong {
+  font: 800 clamp(16px,1.58vw,20px)/1.2 var(--font-display, Arial), sans-serif;
+  letter-spacing: -.025em;
+  text-shadow: 0 2px 6px #000;
+}
+
+.conquest-link .launch-button {
+  display: inline-flex;
+  gap: 16px;
+  align-items: center;
+  margin-top: 5px;
+  padding: 7px 13px;
+  background: #e2f5ff;
+  color: #071022;
+  font: bold 12px/1.3 system-ui, sans-serif;
+  border-radius: 3px;
+}
+
+.conquest-link .launch-button b {
+  width: 6px;
+  height: 6px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.conquest-link .device-note {
+  display: block;
+  padding: 0 18px 13px;
+  color: #e4f1ff;
+  text-shadow: 0 1px 3px #010410;
+  font: normal 500 11px/1.3 system-ui, sans-serif;
+}
+
+.game-language { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .conquest-link:hover img { transform: scale(1.045); }
+}
+
+@media (max-width: 500px) {
+  .conquest-link .game-banner { padding: 13px; gap: 5px; }
+  .conquest-link .device-note { padding: 0 13px 10px; font-size: 10px; }
+}
+
+/* Al probar el ZIP solo, sin los recursos del portfolio, se conserva un
+   acceso bilingüe al juego. Con el CSS de la web se usa la portada completa. */
+.game-only body {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: radial-gradient(ellipse at 68% 35%, #171a39 0%, #040812 64%);
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.game-only body > :not(.cyber-os-shell),
+.game-only .cyber-os-shell > :not(.os-heading),
+.game-only .os-heading > :not(.os-heading-copy),
+.game-only .os-heading-copy > :not(.conquest-link):not(.game-language) {
+  display: none;
+}
+
+.game-only .cyber-os-shell { width: min(94vw, 820px); }
+.game-only .conquest-link { margin: 0; max-width: none; }
+.game-only .game-banner { padding: clamp(22px,6vw,76px) 6% 3%; }
+.game-only .conquest-link strong { font-size: clamp(20px,4.7vw,41px); }
+.game-only .launch-button { margin-top: 20px; font-size: 16px; padding: 11px 22px; }
+.game-only .device-note { padding: 0 6% 6%; font-size: 12px; }
+.game-only .game-language { display: block; padding: 14px; color: #b8dbff; text-align: center; }

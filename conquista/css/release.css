@@ -1,0 +1,73 @@
+/* Identidad de la flota y estado del blindaje */
+#fleetLine button {
+  position: relative;
+  padding-bottom: 6px;
+  --integrity: #6ea3bd;
+}
+
+#fleetLine button::after {
+  content: "";
+  position: absolute;
+  height: 2px;
+  inset: auto 0 1px;
+  background: linear-gradient(90deg, var(--integrity) var(--hp), #31435380 var(--hp));
+}
+
+#fleetLine button[data-health="worn"] { --integrity: #efb877; }
+#fleetLine button[data-health="critical"] { --integrity: #ff7464; }
+#fleetLine button[data-health="critical"] .hullStat { color: #ff9186; }
+#fleetLine button[data-health="out"]::after { display: none; }
+#contact[data-state="engaged"] { color: #ffc57a; }
+#cinema #filmBar { background-color: var(--t); }
+#cinema #filmPort { color: var(--t); }
+#cinema[data-battle] #filmPort { color: #c1e9fa; }
+#cinema[data-battle] #filmBar { background: linear-gradient(90deg,#ff7263,#e7faff,#b17fff); }
+
+#result {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(18px, 3vw, 36px) 16px;
+  border-top: 2px solid var(--t);
+  background: radial-gradient(ellipse at 50% 30%, #2543604f, transparent 70%);
+}
+
+#medal {
+  max-width: 90px;
+  max-height: 90px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 19px var(--t));
+}
+
+#result #verdict { letter-spacing: -.03em; margin: 0; line-height: 1.12; }
+#result #reason { margin: 12px auto 22px; max-width: 38ch; }
+#result #finalRound { color: var(--t); font: bold 11px var(--mono); letter-spacing: .12em; }
+#result #finalHistory { width: 100%; }
+
+#reportStats {
+  margin: 0 auto 18px;
+  padding: 14px 0;
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(3, 1fr);
+  border-block: 1px solid #6e95b53b;
+}
+#reportStats b { display: block; font-size: 23px; color: #e6f4ff; }
+#reportStats span { color: #a4bdcf; text-transform: uppercase; font: bold 10px var(--mono); }
+
+@media (prefers-reduced-motion: no-preference) {
+  #intro, #result, #groundPanel, #spacePanel, dialog[open] {
+    animation: openConsole .22s ease-out both;
+  }
+  #medal { animation: insignia .65s cubic-bezier(.15,.83,.33,1) both; }
+  #verdict, #reportStats { animation: openConsole .45s .11s ease-out both; }
+}
+
+@keyframes openConsole {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes insignia {
+  from { opacity: 0; transform: scale(.79) translateY(-12px); }
+  to { opacity: 1; transform: none; }
+}

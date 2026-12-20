@@ -1,0 +1,324 @@
+/* Controles de cabina */
+#mix {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  padding: 0;
+}
+
+#mixPanel {
+  width: min(390px, 94vw);
+}
+
+#mixPanel .line {
+  margin: 22px 0 6px;
+  font-size: 15px;
+}
+
+#mixPanel output {
+  color: var(--a);
+  font-family: var(--mono);
+}
+
+#mixPanel input {
+  width: 100%;
+  accent-color: var(--a);
+  cursor: pointer;
+}
+
+#mixPanel p {
+  margin: 20px 0;
+  font-size: 14px;
+}
+
+#sensors {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 12px;
+}
+
+#sensors button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 3px;
+  min-height: 34px;
+  padding: 0 12px;
+  background: #0c1928;
+  font: 700 12px var(--mono);
+}
+
+#sensors svg {
+  margin-right: 7px;
+}
+
+#sensors button:hover:enabled,
+#sensors #scan[aria-pressed=true] {
+  border-color: #69e7ff;
+  color: #86efff;
+}
+
+#sensors #expand {
+  font-size: 18px;
+}
+
+#onAir,
+#hitReport {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  padding: 7px 12px;
+  background: #060c16e6;
+  border: 1px solid #ffffff36;
+  color: var(--t);
+  letter-spacing: 1px;
+  font: bold 11px var(--mono);
+}
+
+#onAir {
+  top: 42px;
+  left: 18px;
+  border-left: 3px solid currentColor;
+}
+
+#hitReport {
+  left: 50%;
+  top: 4%;
+  transform: translateX(-50%);
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: report-in .2s ease-out;
+}
+
+@keyframes report-in {
+  from { opacity: 0; transform: translate(-50%, 6px); }
+}
+
+/* Rutas. Los marcadores siguen visibles cuando la ciudad elegida queda detrás del planeta. */
+.pin {
+  touch-action: none;
+}
+
+#dragRoute {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 7;
+  display: none;
+  pointer-events: none;
+  stroke: #8dfaff;
+  stroke-width: 2;
+  fill: #0d253b;
+  filter: drop-shadow(0 0 5px #28dfff);
+}
+
+#stage.planning .pin:not(.from):not(.available) {
+  opacity: .28;
+}
+
+#stage.planning #paths .active {
+  stroke: #8ffcff;
+  stroke-width: 3px;
+  stroke-dasharray: 8 6;
+  animation: dash 1.4s linear infinite;
+}
+
+.pin.available strong,
+.pin.dropReady strong {
+  border-color: #99f5ff;
+  color: #99f5ff;
+  box-shadow: 0 0 13px #35d7fb;
+}
+
+.pin.available strong::before,
+.pin.dropReady strong::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  bottom: -8px;
+  left: -8px;
+  border-radius: 50%;
+  border: 1px solid #94f6ff;
+  animation: ping 1.8s ease-out infinite;
+}
+
+.pin.to strong,
+.pin.drop strong {
+  color: #061623;
+  background: #9af9ff;
+  box-shadow: 0 0 22px #45cfff;
+}
+
+.pin[data-change]::after {
+  position: absolute;
+  top: -14px;
+  right: -3px;
+  border-radius: 5px;
+  padding: 3px 6px;
+  background: #8cf5ff;
+  color: #001424;
+  font: 900 12px var(--mono);
+  box-shadow: 0 2px 6px #000b;
+}
+
+.pin[data-change]::after {
+  content: attr(data-change);
+}
+
+.pin.from::after {
+  background: #ffd1a5;
+}
+
+#play.planning #plan,
+#play.planning .feed,
+#play.planning #routes,
+#play.planning #neighbors,
+#play.planning #end,
+#play.planning .arrows {
+  display: none;
+}
+
+#transfer .line {
+  margin-bottom: 10px;
+}
+
+#transfer #cancel {
+  margin: 0;
+  padding: 0 9px;
+  width: auto;
+  min-height: 30px;
+}
+
+#destinations {
+  display: flex;
+  flex-wrap: wrap;
+  margin: -3px;
+}
+
+#destinations button {
+  padding: 0 6px;
+  margin: 3px;
+  flex: 1 1 40%;
+  font: 700 12px var(--mono);
+  border-radius: 4px;
+}
+
+#transfer [aria-pressed=true] {
+  background: #92f1ff;
+  color: #00141c;
+  border-color: #bcf7ff;
+}
+
+#forecast {
+  color: #e0efff;
+  margin: 15px 0;
+  text-align: center;
+  font: 700 13px/1.5 var(--mono);
+}
+
+/* Durante la maniobra, el escenario destaca solo las bases implicadas. */
+.scope {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity .27s;
+  background: radial-gradient(ellipse at center, transparent 47%, #03081191 95%);
+  box-shadow: inset 0 18px 0 #02060e, inset 0 -18px 0 #02060e;
+}
+
+.directing .scope { opacity: 1; }
+.directing #paths { opacity: .23; }
+.directing .pin:not(.actor) { opacity: .14; }
+.directing .pin.actor strong { opacity: .38; }
+.directing .pin.actor span { transform: translateY(9px); }
+.directing #tag,
+.directing #heading { opacity: .38; }
+
+#stage #fx { z-index: 5; }
+#stage #readout { z-index: 6; }
+#stage .pin { transition: opacity .25s; }
+#stage #paths { transition: opacity .25s; }
+
+@media (max-width: 780px) {
+  #sensors {
+    padding: 7px 2px;
+  }
+
+  #sensors button {
+    padding: 0 8px;
+    min-height: 33px;
+    font-size: 11px;
+  }
+
+  #intro .tip { margin-top: 3px; }
+  #onAir { left: 8px; top: 26px; font-size: 9px; }
+  #hitReport { top: 12%; }
+  #mix { width: 29px; }
+  #back { font-size: 0; }
+  #back::before { content: '↖'; font-size: 15px; }
+}
+
+@media (max-width: 520px) {
+  #restart span { display: none; }
+  #restart::after { content: '↻'; font-size: 17px; }
+}
+
+@media (max-width: 360px) {
+  .brand h1 { font-size: 13px; }
+  .brand b { letter-spacing: .16em; }
+  nav button { padding: 0 3px; }
+  #sound { padding: 0 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #stage .pin, .scope, #stage #paths { transition: none; }
+}
+
+/* Durante el envío, mantener el mapa y la confirmación en una sola pantalla. */
+@media (max-width: 780px) {
+  .routing .tools,
+  .routing #sensors,
+  .routing #play > .line,
+  .routing #play .detail > .line,
+  .routing #play #owner,
+  .routing #play #damage {
+    display: none;
+  }
+
+  .routing #stage {
+    height: clamp(256px, 40vh, 378px);
+    height: clamp(256px, 40svh, 378px);
+  }
+
+  .routing aside {
+    padding: 9px;
+  }
+
+  .routing .detail {
+    padding: 0;
+    border: 0;
+  }
+
+  .routing .transfer-tabs,
+  .routing #transfer,
+  .routing #forecast {
+    margin-top: 6px;
+  }
+
+  .routing #transfer {
+    padding: 8px;
+  }
+
+  .routing #quantities {
+    display: block;
+  }
+}

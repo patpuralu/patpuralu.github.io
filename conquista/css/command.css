@@ -1,0 +1,242 @@
+/* Preparación de partida */
+.matchStats, .clash {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid #293d51;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #070f19a8;
+}
+
+.matchStats { margin: 16px 0; }
+
+.matchStats > div, .clash > div {
+  padding: 9px 5px;
+  text-align: center;
+  font: bold 10px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #a2b9cf;
+}
+
+.matchStats > div + div, .clash > div + div { border-left: 1px solid #293d51; }
+.matchStats small { color: #9db3c7; font-size: 10px; }
+.matchStats b, .clash b { display: block; font-size: 21px; color: #e8f4ff; margin-top: 4px; }
+.matchStats > div:nth-child(2) b { color: var(--a); }
+#intro .pick { min-height: 67px; margin: 10px 0; }
+#intro .pick img { width: 42px; height: 45px; }
+#intro #levelHint { min-height: 32px; }
+#intro #objective { font-size: 14px; }
+#intro #levels button { min-height: 40px; }
+#intro #resume { border-color: var(--ice); color: var(--ice); }
+
+/* Valores independientes de nave y superficie. */
+#fleetLine button {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  justify-content: center;
+  padding: 6px;
+}
+
+#fleetLine .shieldStat, #fleetLine .hullStat {
+  color: #9adfff;
+  padding-left: 9px;
+  margin-left: 9px;
+  border-left: 1px solid #2a4057;
+}
+
+#fleetLine .hullStat { color: #c4d6e5; }
+.chargeCells { display: grid; grid-template-columns: repeat(6,1fr); gap: 5px; margin: -4px 0 13px; }
+.chargeCells i { height: 5px; background: #263b51; transform: skewX(-20deg); }
+.chargeCells .active { background: var(--ice); }
+.chargeCells .debit { background: var(--a); }
+
+/* Selector de fuerzas. Ocupa la ficha de la ciudad mientras se prepara la orden. */
+#play.preparing .detail > :not(#groundPanel),
+#play.preparing .feed,
+#play.preparing #end { display: none; }
+
+.orderHeader {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto;
+  margin-bottom: 12px;
+}
+
+.orderHeader small { font-size: 10px; }
+.orderHeader strong { font-size: 25px; padding-top: 4px; }
+.orderHeader .stopPlan { grid-area: 1 / 2 / 3; width: 34px; font-size: 20px; padding: 0; }
+
+.routeCaption {
+  font: bold 11px var(--mono);
+  color: #9db4cc;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.targets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  gap: 6px;
+  margin: 7px 0 10px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.targets button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 9px;
+  color: var(--t);
+  min-height: 36px;
+}
+
+.targets b { padding: 2px 6px; background: #060c17b0; border-radius: 3px; }
+.targets [aria-pressed=true]::before { content: '✓'; margin-right: 4px; }
+.targets [aria-pressed=true] b { margin-left: auto; }
+
+.allocation {
+  margin: 10px 0;
+  background: linear-gradient(120deg, #102436, #091522);
+  border: 1px solid #324c63;
+  border-radius: 7px;
+  padding: 12px;
+}
+
+.sourceLine, .unitFoot, .unitStepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sourceLine label { color: #ecf7ff; font-size: 15px; font-weight: bold; }
+.sourceLine span { color: var(--ice); font: bold 12px var(--mono); }
+.unitStepper { margin: 10px 0 6px; }
+
+.unitStepper button {
+  border-radius: 4px;
+  font-size: 20px;
+  padding: 0;
+  width: 34px;
+  min-height: 36px;
+  background: #142a40;
+}
+
+.unitRail {
+  position: relative;
+  height: 36px;
+  flex: 1;
+  margin: 0 8px;
+}
+
+.unitRail div {
+  display: flex;
+  height: 100%;
+  align-items: stretch;
+  transform: skewX(-6deg);
+}
+
+.unitRail b {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  color: #94aabd;
+  font: 700 12px var(--mono);
+  background: #192e43;
+  border-radius: 3px;
+  transition: background .12s, color .12s;
+}
+
+.unitRail b + b { margin-left: 3px; }
+.unitRail b.sent { background: #23546a; color: #b7eeff; }
+.unitRail b.head { color: #07181e; background: var(--ice); box-shadow: 0 0 12px #63dfff3d; }
+
+.unitRail input {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  touch-action: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.unitRail:focus-within { outline: 1px solid #b1f5ff; outline-offset: 3px; }
+.unitFoot { color: #b1c6dc; font: 12px var(--mono); }
+.unitFoot button, #assault > button.minimum {
+  width: auto;
+  background: transparent;
+  border: 0;
+  margin: 0;
+  min-height: 28px;
+  padding: 0;
+  color: var(--ice);
+  font: 700 11px var(--mono);
+}
+
+#assault > button.minimum { display: block; margin-left: auto; margin-top: 5px; }
+#assault .clash { margin-top: 12px; }
+.clash > div:last-child b { color: #7ef1cc; }
+.clash.blocked > div:last-child b { color: #ff9a7f; }
+#assault p { font: 12px/1.35 var(--mono); color: #ffc696; margin: 10px 0 0; }
+#assault > button.action { min-height: 44px; }
+#assault > button.abortPlan { background: transparent; border: 0; margin-top: 3px; min-height: 30px; color: #bacdde; }
+
+@media (max-width: 1150px) {
+  #fleetLine { padding: 2px 6px; }
+  #fleetLine button { font-size: 10px; }
+  #contact { letter-spacing: 0; font-size: 8px; }
+}
+
+@media (max-width: 900px) {
+  #fleetLine button { flex-wrap: wrap; }
+  #fleetLine strong { flex-basis: 100%; margin-bottom: 3px; }
+  #fleetLine .shieldStat { padding: 0; margin: 0; border: 0; }
+  #fleetLine .hullStat { margin-left: 5px; padding-left: 5px; }
+  #fleetLine button { font-size: 10px; }
+  .allocation { padding: 9px; }
+}
+
+@media (max-width: 780px) {
+  #intro .pick { margin: 0; padding: 6px; }
+  .matchStats { margin: 4px 0; }
+  .unitStepper button { width: 38px; min-height: 41px; }
+  .unitRail { height: 41px; }
+  .unitFoot button { min-height: 34px; }
+}
+
+@media (max-width: 374px) {
+  #contact { display: none; }
+  #intro .pick img { width: 30px; height: 35px; }
+  .matchStats small, .clash > div { font-size: 9px; letter-spacing: .2px; }
+}
+
+/* Los centros de los pasos coinciden con los valores nativos del deslizador. */
+.unitRail input::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: var(--step-size);
+  height: 100%;
+}
+.unitRail input::-moz-range-thumb { width: var(--step-size); height: 100%; }
+
+#surrender, .rescue {
+  margin-top: 6px;
+  min-height: 34px;
+  width: 100%;
+  color: #b7c8dc;
+  font-size: 12px;
+}
+#surrender { background: transparent; border-color: transparent; }
+#surrender:hover { color: #ff9788; border-color: #8b5853; }
+.rescue:enabled { color: #ffce92; border-color: #a8844a; }
+#evacDialog form { display: flex; gap: 8px; margin-top: 18px; }
+#evacDialog form button { flex: 1; padding: 6px; min-height: 42px; }
+#evacDialog .action { background: #ff9380; margin: 0; }
+#play.preparing #surrender, #play.planning #surrender { display: none; }

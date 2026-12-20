@@ -1,0 +1,195 @@
+/* Centro de mando de Conquista */
+:root { --ice: #8deafa; }
+.shell { max-width: 1440px; }
+header { height: clamp(68px, 9vh, 92px); }
+main { grid-template-columns: minmax(0, 1fr) clamp(344px, 30vw, 412px); }
+.field {
+  position: sticky;
+  top: 8px;
+  height: clamp(600px, 83vh, 980px);
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  border-color: #2a435a;
+}
+#stage {
+  min-height: 295px;
+  background: radial-gradient(ellipse at 42% 52%, #183656ab, transparent 62%),
+              radial-gradient(ellipse at 75% 37%, #4f275a47, transparent 52%), #030811;
+}
+#stage .halo { box-shadow: 0 0 48px #52b1ff26; }
+#shipCanvas, #orbitFx, #shipPins {
+  position: absolute;
+  pointer-events: none;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+#orbitFx { z-index: 4; }
+#shipPins { z-index: 3; }
+#shipPins button {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font: bold 9px var(--mono);
+  letter-spacing: 1.4px;
+  padding: 41px 5px 0;
+  min-height: 55px;
+  color: #fff;
+  text-shadow: 0 1px 5px #000, 0 2px 3px #000;
+  pointer-events: auto;
+  background: transparent;
+  border: none;
+}
+#shipPins button:hover { color: var(--ice); }
+#load { z-index: 10; }
+#fleetLine {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3px 20px;
+}
+#fleetLine button, #contact {
+  color: var(--t);
+  background: none;
+  border: 0;
+  font: 700 12px var(--mono);
+  padding: 3px;
+  opacity: 1;
+}
+#contact { color: #9cbdce; letter-spacing: 2px; font-size: 10px; }
+#fleetLine button:enabled:hover { text-decoration: underline; }
+.tools { padding: 7px 16px 12px; }
+#hint { font-size: 11px; }
+#levelHint, #objective { line-height: 1.48; }
+#intro .pick[aria-pressed=false] { border-color: #37435b; filter: saturate(.48); }
+#intro .pick[aria-pressed=true] {
+  border-color: var(--t);
+  box-shadow: inset 3px 0 var(--t);
+}
+#intro .pick[aria-pressed=true] i { font-size: 0; }
+#intro .pick[aria-pressed=true] i::after { content: '✓'; font-size: 20px; }
+#intro #start, #resume, #launch, #assault>button, #musicToggle {
+  width: 100%;
+  min-height: 38px;
+  margin-top: 8px;
+}
+#intro #start { min-height: 46px; }
+#warning { color: #ffd584; }
+#readout { font-size: 11px; max-width: 96%; }
+#play #modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  background: #070e17;
+  margin-bottom: 10px;
+}
+#play #modes button {
+  border: 1px solid transparent;
+  padding: 0 5px;
+  background: none;
+  border-radius: 2px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font: 700 11px var(--mono);
+}
+#play #modes button[aria-pressed=true] {
+  border-color: #455369;
+  background: #142130;
+  color: var(--a);
+}
+#play .detail { padding: 10px 0; }
+#facts, #spacePanel p {
+  color: #a7bfd1;
+  font: 12px/1.45 var(--mono);
+  margin: 4px 0 10px;
+}
+#spacePanel .locator { width: 100%; color: var(--a); }
+#play h2 { font-size: 26px; margin: 8px 0; }
+#plan { font-size: 14px; min-height: 0; margin-bottom: 10px; }
+#events { font-size: 11px; }
+#events > div { color: var(--t); }
+.systems, .spaceActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.systems { margin: 10px 0; }
+.systems > div { font: 12px var(--mono); color: #e6f4ff; }
+.systems meter { display: block; width: 100%; height: 9px; }
+.systems meter::-webkit-meter-bar { background: #152539; border: 0; }
+.systems meter::-webkit-meter-optimum-value { background: var(--ice); }
+.spaceActions button { min-height: 48px; padding: 5px; }
+.spaceActions button small { display: block; color: #a9c5d5; font: 10px var(--mono); margin-top: 4px; letter-spacing: 0; }
+.spaceActions button[aria-pressed=true],
+.targets button[aria-pressed=true] { border-color: var(--ice); color: #9efdff; background: #14324a; }
+.spaceActions button:disabled { opacity: .63; }
+#groundPanel.arming > :not(#assault),
+#play.planning #launch,
+#play.planning #jump { display: none; }
+#musicFile { font-size: 12px; }
+#mixPanel { max-height: 89vh; overflow-y: auto; }
+#mixPanel input { min-width: 0; }
+@media (max-width: 980px) {
+  main { grid-template-columns: minmax(0,1fr) 310px; }
+  #hint { display: none; }
+  .tools { justify-content: center; }
+}
+@media (max-width: 780px) {
+  main { display: block; }
+  .field { position: relative; top: 0; height: auto; }
+  #stage { height: clamp(290px, 41vh, 470px); }
+  #fleetLine { padding: 2px 8px; }
+  #fleetLine button { font-size: 10px; }
+  #contact { font-size: 8px; letter-spacing: 0; }
+  #intro > #start, #intro > #resume { grid-column: 1/-1; }
+  #intro .pick[aria-pressed=true] i { display: none; }
+  .tools { padding: 3px 6px 8px; }
+  .tools button { padding: 0 8px; }
+  #shipPins button { padding-top: 24px; min-height: 39px; }
+  #readout { font-size: 9px; }
+}
+
+.navRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.navRow .locator, .sectors {
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font: bold 11px var(--mono);
+  padding: 0 7px;
+  margin: 0;
+}
+
+.sectors {
+  color: #daedff;
+  background: #0c1928;
+  border: 1px solid #324756;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+#stage { touch-action: none; }
+#stage #hitReport { max-width: 90%; }
+#play.planning #launch, #play.planning #jump { display: none; }
+#spacePanel .locator { font-size: 10px; }
+@media (max-width: 540px) {
+  #stage #hitReport { top: 28%; }
+  #stage #onAir { font-size: 9px; top: 32px; }
+  #stage #readout { overflow: hidden; text-overflow: ellipsis; }
+  #spacePanel p { font-size: 11px; }
+  .sectors { font-size: 11px; }
+}
+
+#spacePanel .contactReadout {
+  border-left: 2px solid var(--ice);
+  color: #dbebff;
+  padding-left: 8px;
+}

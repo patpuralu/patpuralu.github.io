@@ -1,0 +1,844 @@
+/* Paleta, tipografía y controles */
+
+:root {
+  color-scheme: dark;
+  --a: #87ebff;
+  --muted: #a3b6c8;
+  --line: #25394a;
+  --panel: #0a131eed;
+  --t: #9ecee7;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font: 16px Arial, Helvetica, sans-serif;
+  color: #f2f7ff;
+  background: #040811;
+}
+
+[data-t="1"] {
+  --t: #ff6b60;
+}
+
+[data-t="2"] {
+  --t: #c28cff;
+}
+
+[data-t="0"] {
+  --t: #a1dbfc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none!important;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 9% 51%, #1836534d, transparent 58%), radial-gradient(ellipse at top right, #38215633, transparent 60%);
+  padding: 0 3vw;
+}
+
+h1, h2, p {
+  margin: 0;
+}
+
+button {
+  color: #c6d9e8;
+  font: bold 12px Arial, sans-serif;
+  border: 1px solid #334453;
+  background: #0c1824;
+  border-radius: 5px;
+  cursor: pointer;
+  padding: 0 14px;
+  min-height: 36px;
+  transition: background .18s, border-color .18s, filter .18s;
+  touch-action: manipulation;
+}
+
+button:hover:enabled {
+  color: white;
+  border-color: var(--a);
+  background: #193248;
+}
+
+button:active:enabled {
+  filter: brightness(.85);
+}
+
+button:disabled {
+  opacity: .49;
+  cursor: default;
+}
+
+button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+
+.shell {
+  max-width: 1310px;
+  margin: auto;
+}
+
+header, footer, .brand, nav, .line, .tools, .team, .score, .pick, .arrows {
+  display: flex;
+  align-items: center;
+}
+
+header, footer, .line, .tools, .score {
+  justify-content: space-between;
+}
+
+header {
+  height: clamp(74px, 10vh, 102px);
+}
+
+.brand {
+  gap: 12px;
+  color: var(--a);
+}
+
+h1 {
+  font-size: clamp(20px, 2.1vw, 30px);
+  letter-spacing: .025em;
+  line-height: 1;
+  font-weight: 1000;
+  font-style: italic;
+  color: white;
+}
+
+.brand b {
+  display: block;
+  font: 700 11px var(--mono);
+  letter-spacing: .46em;
+  margin-top: 4px;
+}
+
+nav, .arrows, .tools>div {
+  display: flex;
+  gap: 7px;
+}
+
+nav b {
+  color: var(--a);
+  margin-left: 5px;
+}
+
+/* Panel de campaña */
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 392px);
+  gap: 16px;
+  min-height: clamp(598px, 81vh, 890px);
+}
+
+.field, aside, dialog {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--panel);
+  overflow: hidden;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  background: #050b14;
+  isolation: isolate;
+}
+
+.score {
+  gap: 9px;
+  padding: 17px 22px 10px;
+}
+
+.team {
+  gap: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  font: 700 clamp(12px, 1vw, 16px) var(--mono);
+  color: var(--t);
+}
+
+.team img, .pick img, #medal {
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--t) 26%, transparent));
+}
+
+.team img {
+  width: 32px;
+  height: 34px;
+}
+
+.team strong {
+  font: bold 26px Arial;
+  color: white;
+}
+
+#target, small, #tag, #heading, footer, #owner, #player {
+  font: 700 11px/1.35 var(--mono);
+  letter-spacing: 1.25px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+#target {
+  color: #daeaf7;
+}
+
+#bars {
+  display: flex;
+  gap: 4px;
+  margin: 0 22px;
+}
+
+#bars span, #orders span {
+  background: var(--t);
+  height: 4px;
+  flex: 1;
+  transform: skew(-20deg);
+}
+
+#bars [data-t="0"] {
+  background: #263c50;
+}
+
+/* Escenario del planeta */
+
+#stage {
+  position: relative;
+  flex: 1;
+  min-height: 410px;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  isolation: isolate;
+  background: radial-gradient(ellipse at center, #15324e 0%, #091727 50%, transparent 72%);
+}
+
+#stage:active {
+  cursor: grabbing;
+}
+
+#stage:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(1px 1px at 18% 83%, #dcf7ff, transparent), radial-gradient(1px 1px at 58% 10%, #a7c8f5, transparent), radial-gradient(1.4px 1.4px at 34% 64%, #739ac8, transparent), radial-gradient(1px 1px at 81% 72%, #acd8ef, transparent);
+  background-size: 121px 161px, 153px 99px, 253px 195px, 81px 113px;
+}
+
+.halo {
+  position: absolute;
+  height: 87%;
+  max-width: 95%;
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid #74ccff26;
+  border-radius: 50%;
+  box-shadow: 0 0 0 8px #80bbff05, 0 0 0 9px #80bbff12, inset 0 0 55px #4baaff1a;
+  pointer-events: none;
+}
+
+#planet, #paths, #pins {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#paths line {
+  stroke: #90bad5;
+  stroke-width: 1.5;
+  stroke-opacity: .56;
+  stroke-dasharray: 4 4;
+}
+
+#paths line.active {
+  stroke: #fff;
+  stroke-dasharray: none;
+  stroke-opacity: .9;
+  stroke-width: 2;
+}
+
+#tag, #heading {
+  pointer-events: none;
+  position: absolute;
+  top: 17px;
+  font-size: 10px;
+  left: 22px;
+}
+
+#heading {
+  left: auto;
+  right: 22px;
+  color: var(--a);
+}
+
+.pin {
+  pointer-events: auto;
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  padding: 0;
+  min-width: 66px;
+  background: none!important;
+  border: none;
+  color: white;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.pin strong {
+  background: #06101df5;
+  border: 2px solid var(--t);
+  box-shadow: 0 0 10px #000b, inset 0 0 13px #ffffff18;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font: 700 18px/32px var(--mono);
+  color: var(--t);
+}
+
+.pin span {
+  font: 700 11px var(--mono);
+  background: #040916ed;
+  padding: 3px 6px;
+  border-radius: 3px;
+  color: #eff8ff;
+}
+
+.pin:hover strong, .pin[aria-pressed=true] strong {
+  background: var(--t);
+  color: #06101d;
+  outline: 1px solid white;
+  outline-offset: 3px;
+}
+
+.pin[aria-pressed=true] {
+  z-index: 3;
+}
+
+.pin[aria-pressed=true] span {
+  background: white;
+  color: #06101d;
+}
+
+.map {
+  cursor: default!important;
+  touch-action: pan-y!important;
+}
+
+.map .halo, .map #planet {
+  display: none;
+}
+
+.map .pin strong {
+  border-radius: 8px;
+  width: 46px;
+  height: 40px;
+  line-height: 36px;
+}
+
+.tools {
+  padding: 10px 20px 16px;
+  gap: 8px;
+}
+
+#hint {
+  font: 12px/1.45 var(--mono);
+  color: var(--muted);
+}
+
+#toggle {
+  color: var(--a);
+}
+
+/* Mando de facción */
+
+aside {
+  padding: clamp(18px, 2vw, 30px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  background: linear-gradient(150deg, #101e2d, #09121de0 55%);
+}
+
+aside:before, dialog:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 68px;
+  height: 3px;
+  background: var(--a);
+}
+
+small, .accent {
+  color: var(--a);
+}
+
+h2 {
+  font-size: clamp(26px, 2.3vw, 34px);
+  letter-spacing: -.04em;
+  line-height: 1.12;
+  margin: 12px 0;
+}
+
+p, li {
+  color: #b5c7d7;
+  line-height: 1.55;
+  font-size: 15px;
+}
+
+.pick {
+  width: 100%;
+  gap: 16px;
+  min-height: 84px;
+  font-size: 19px;
+  color: var(--t);
+  border-color: var(--t);
+  margin: 14px 0;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--t) 14%, #080d19), #0b1421);
+}
+
+.pick:hover:enabled {
+  border-color: var(--t);
+  background: color-mix(in srgb, var(--t) 20%, #080d19);
+}
+
+.pick img {
+  width: 48px;
+  height: 52px;
+}
+
+.pick i {
+  font: 24px Arial;
+  margin-left: auto;
+}
+
+#red {
+  margin-top: 24px;
+}
+
+.tip, .feed {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 22px;
+}
+
+.tip p {
+  margin-top: 6px;
+  font-size: 14px;
+}
+
+#player, #owner {
+  color: var(--t);
+}
+
+#orders {
+  display: flex;
+  width: 80px;
+  gap: 5px;
+}
+
+#orders span {
+  height: 9px;
+  background: var(--a);
+}
+
+#orders span.used {
+  background: #263c50;
+}
+
+.turn {
+  margin: 10px 0 18px;
+  font-size: 18px;
+}
+
+.detail {
+  padding: 19px 0;
+  border-top: 1px solid var(--line);
+}
+
+.arrows button {
+  padding: 0;
+  width: 35px;
+  font-size: 22px;
+}
+
+#plan {
+  min-height: 65px;
+  font-size: 14px;
+}
+
+.action, #end, #jump {
+  width: 100%;
+  min-height: 43px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.action, .action:hover:enabled {
+  background: var(--a);
+  color: #05121a;
+  border-color: var(--a);
+}
+
+.action:hover:enabled {
+  filter: brightness(1.15);
+}
+
+#jump {
+  margin: 8px 0 13px;
+}
+
+#neighbors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+#neighbors button {
+  font: 700 11px var(--mono);
+  padding: 0 7px;
+  min-height: 29px;
+  color: var(--t);
+}
+
+#end {
+  background: #192838;
+  color: white;
+}
+
+#events {
+  margin-top: 8px;
+  min-height: 63px;
+  font: 12px/1.8 var(--mono);
+  color: #ccdae5;
+}
+
+#events b {
+  color: var(--t);
+}
+
+footer {
+  padding: 14px 2px 20px;
+  font-size: 10px;
+}
+
+#result {
+  text-align: center;
+}
+
+#medal {
+  margin: 26px auto;
+  width: 106px;
+  height: 114px;
+  display: block;
+}
+
+#again {
+  margin-top: 24px;
+}
+
+dialog {
+  max-width: min(92vw, 490px);
+  max-height: 90dvh;
+  overflow: auto;
+  background: #0d1926;
+  color: white;
+  padding: 25px;
+}
+
+dialog::backdrop {
+  background: #020610da;
+}
+
+.close {
+  float: right;
+  font-size: 21px;
+}
+
+ol {
+  padding-left: 22px;
+}
+
+li {
+  margin: 10px 0;
+}
+
+li::marker {
+  font: 700 14px var(--mono);
+  color: var(--a);
+}
+
+/* Pantallas pequeñas */
+
+@media (max-width: 950px) {
+  body {
+    padding: 0 14px;
+  }
+
+  main {
+    gap: 10px;
+    grid-template-columns: minmax(0, 1fr) 315px;
+  }
+
+  .score {
+    padding: 14px 12px 10px;
+  }
+
+  .team {
+    gap: 6px;
+    letter-spacing: 0;
+  }
+
+  .tools {
+    padding: 12px;
+  }
+
+  #bars {
+    margin: 0 12px;
+  }
+
+  .team img {
+    width: 25px;
+  }
+
+  #hint {
+    font-size: 11px;
+  }
+
+}
+
+@media (max-width: 780px) {
+  .shell {
+    max-width: 620px;
+  }
+
+  main {
+    display: block;
+  }
+
+  header {
+    height: 66px;
+  }
+
+  .brand {
+    gap: 7px;
+  }
+
+  .brand svg {
+    width: 32px;
+  }
+
+  .brand b {
+    font-size: 9px;
+  }
+
+  body {
+    padding: 0 9px;
+  }
+
+  aside {
+    margin-top: 10px;
+    padding: 16px;
+  }
+
+  nav button, .tools button {
+    padding: 0 9px;
+  }
+
+  #stage {
+    min-height: 0;
+    flex: none;
+    height: clamp(300px, 43svh, 470px);
+  }
+
+  #tag, #heading {
+    font-size: 9px;
+    top: 10px;
+    left: 12px;
+  }
+
+  #heading {
+    left: auto;
+    right: 12px;
+  }
+
+  .tools {
+    padding: 5px 10px 10px;
+  }
+
+  .tools button {
+    min-height: 34px;
+  }
+
+  #intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+
+  #intro>*:not(.pick) {
+    grid-column: span 2;
+  }
+
+  .pick, #red {
+    margin: 3px 0;
+    min-height: 60px;
+    font-size: 15px;
+    gap: 8px;
+    padding: 0 9px;
+  }
+
+  .pick img {
+    width: 32px;
+    height: 36px;
+  }
+
+  .pick i {
+    display: none;
+  }
+
+  h2 {
+    margin: 3px 0 6px;
+  }
+
+  p, li {
+    font-size: 14px;
+  }
+
+  .tip {
+    margin-top: 6px;
+    padding-top: 9px;
+  }
+
+  .detail {
+    padding: 10px 0;
+  }
+
+  .turn {
+    margin: 4px 0 8px;
+  }
+
+  #plan {
+    min-height: 0;
+    margin: 6px 0 10px;
+  }
+
+  .feed {
+    margin-top: 14px;
+    padding-top: 10px;
+  }
+
+  footer {
+    letter-spacing: .4px;
+  }
+
+}
+
+@media (max-width: 510px) {
+  .team {
+    font-size: 10px;
+    gap: 5px;
+  }
+
+  .team strong {
+    font-size: 20px;
+  }
+
+  .team img {
+    height: 25px;
+    width: 21px;
+  }
+
+  .score {
+    padding: 9px 10px 6px;
+    gap: 3px;
+  }
+
+  #target {
+    font-size: 9px;
+    letter-spacing: .4px;
+  }
+
+  .pin span {
+    font-size: 10px;
+    padding: 2px 4px;
+  }
+
+  .pin strong {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+    line-height: 28px;
+  }
+
+  .map .pin strong {
+    width: 40px;
+    height: 34px;
+    line-height: 30px;
+  }
+
+  .brand h1 {
+    font-size: 17px;
+  }
+
+  nav {
+    gap: 4px;
+  }
+
+  nav b {
+    display: none;
+  }
+
+  nav button {
+    padding: 0 7px;
+    font-size: 11px;
+  }
+
+  #hint {
+    font: 11px/1.35 Arial;
+    max-width: 48%;
+  }
+
+  footer {
+    font-size: 9px;
+  }
+
+}
+
+@media (max-width: 374px) {
+  .brand svg, .team img {
+    display: none;
+  }
+
+  .pick {
+    font-size: 13px;
+  }
+
+  .pin span {
+    font-size: 9px;
+  }
+
+}
+
+@media (prefers-reduced-motion:reduce) {
+  * {
+    transition: none!important;
+  }
+
+}
