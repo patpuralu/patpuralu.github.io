@@ -164,7 +164,7 @@
   function language() {
     document.documentElement.lang = es ? 'es' : 'en';
     SFX.prepareVoices();
-    document.title = t('Cybertron: Conquista · V1', 'Cybertron: Conquest · V1');
+    document.title = t('Cybertron: Conquista · V1.1', 'Cybertron: Conquest · V1.1');
     document.querySelectorAll('[data-es]').forEach(node => {
       node.textContent = node.dataset[es ? 'es' : 'en'];
     });
@@ -258,10 +258,11 @@
 
   function homePanel() {
     network.labels();
-    $('setupMode').textContent = onlineMode ? 'ONLINE / PvE' : 'V1 / LOCAL';
+    $('setupMode').textContent = onlineMode ? 'ONLINE / PvE' : 'V1.1 / LOCAL';
     $('backToModes').textContent = onlineMode ? t('Menú online','Online menu') : t('Cambiar modo','Change mode');
     $('backToModes').disabled = busy;
     $('configure').hidden = $('training').hidden = $('archive').parentElement.hidden = onlineMode;
+    network.ops.deployment(onlineMode, rules.rank, busy);
     $('netSetup').hidden = $('setupBoard').hidden = !onlineMode;
     $('setupBoard').disabled = $('netCinema').disabled = busy;
     $('netReward').textContent = t('Victoria +','Win +') + [50,75,100,175,250][rules.rank] + ' pts';
@@ -274,7 +275,7 @@
     $('matchGoal').textContent=rules.victory==='territory'?War.goal(s):rules.victory==='capitals'?'2 ★':t('Eliminar','Eliminate');
     $('matchRounds').textContent = Cities.rounds(s);
     $('start').textContent = t('Iniciar conquista', 'Start conquest') + '  →';
-    $('start').disabled = !ready || busy;
+    $('start').disabled = !ready || busy || (onlineMode && network.ops.paused());
     $('training').disabled = !ready || busy;
     $('resume').hidden = onlineMode || !stored;
     $('resume').disabled = locked();
@@ -573,6 +574,7 @@
   }
 
   function onlineHud() {
+    network.ops.hud(onlineMode && s.side ? s : null, ended);
     $('netHud').hidden = !onlineMode;
     $('netAward').hidden = $('matchBoard').hidden = $('resultBoard').hidden = !onlineMode;
     if (!onlineMode) return;
@@ -680,6 +682,15 @@
 
     const final = result.code === 'MATCH_FINISHED';
     const state = final ? result.result?.state : result.match?.state;
+    const offset = result.match?.historyOffset;
+    if (offset !== undefined) {
+      if (!Array.isArray(state?.history) || offset !== s.history.length) {
+        enemy = false;
+        await syncOnline('VERSION_CONFLICT');
+        return false;
+      }
+      state.history = s.history.concat(state.history);
+    }
     const valid = state && War.valid(state, final) && s.side === state.side &&
       (final ? state.over === result.result.winner && [1,2].includes(state.over) &&
         Number.isSafeInteger(result.pointsAwarded) :
@@ -704,6 +715,7 @@
 
     if (final) {
       onlinePoints = result.pointsAwarded;
+      network.ops.reward(result.reward);
       radar.toggle(false);
       last = null;
       try {
@@ -730,6 +742,7 @@
     onlineRef = continuing ? ref : null;
     replaceRef = continuing ? undefined : ref;
     onlinePoints = 0;
+    network.ops.reward(null);
     netStatus();
     network.show('setupPanel');
     preview(1, Fronts.defaults());
@@ -755,11 +768,11 @@
     if (!continuing && replaceRef && !await network.confirmChange(true)) return false;
     netStatus('BUSY');
     const data = continuing ? await CybertronOnline.current() :
-      await CybertronOnline.create(rules.rank, faction, replaceRef);
+      await CybertronOnline.create(rules.rank, faction, replaceRef, network.ops.options());
     if (!data.success || !acceptMatch(data.match)) {
       // Un fallo de lectura nunca crea una partida ni abre silenciosamente otra.
       const code = data.code === 'NO_ACTIVE_MATCH' || data.success ? 'MATCH_NOT_FOUND' : data.code;
-      if (continuing || ['ACTIVE_MATCH_EXISTS','VERSION_CONFLICT','UNAUTHORIZED','SERVER_OFFLINE'].includes(code)) {
+      if (continuing || ['ACTIVE_MATCH_EXISTS','VERSION_CONFLICT','UNAUTHORIZED','SERVER_OFFLINE','MAINTENANCE'].includes(code)) {
         leaveOnline(code);
       } else netStatus(code || 'INVALID_RESPONSE');
       return false;
@@ -1102,8 +1115,8 @@
       const item = document.createElement('li');
       item.id = 'onlineGuide';
       item.textContent = t(
-        'En online juegas contra la IA. Cada orden se guarda al confirmarla el servidor. Puedes salir al menú y continuar la partida. Terminar turno descarta las órdenes pendientes. Solo puntúan las victorias. Borrar, sustituir o rendirse cierra la partida sin sumar puntos.',
-        'Online games are against AI. The server saves each confirmed order. Exit to the menu to resume later. Ending a turn discards unused orders. Only wins earn points. Deleting, replacing or surrendering ends the game without awarding points.');
+        'En online juegas contra la IA. Cada orden se guarda al confirmarla el servidor. Puedes salir al menú y continuar la partida. Terminar turno descarta las órdenes pendientes. Solo puntúan las victorias. Antes de empezar puedes elegir un sector de Unicron y una misión. Abre el objetivo durante la partida para ver sus requisitos. La influencia se suma al sector cuando ganas y el rango depende de tus puntos. Borrar, sustituir o rendirse cierra la partida sin sumar puntos.',
+        'Online games are against AI. The server saves each confirmed order. Exit to the menu to resume later. Ending a turn discards unused orders. Only wins earn points. Pick a sector on Unicron and an optional mission before deployment. Open your objective during play to review the conditions. A win contributes influence to your sector. Points determine rank. Deleting, replacing or surrendering ends the game without awarding points.');
       list.prepend(item);
     }
     $('guide').showModal();

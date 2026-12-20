@@ -65,13 +65,16 @@
   }
 
   const match = (kind, ref, command) => request('matches/' + kind, {
-    matchId: ref.matchId, version: ref.version, command
+    matchId: ref.matchId, version: ref.version, command, historyDelta:true
   });
 
   window.CybertronOnline = Object.freeze({
     user: () => session?.username,
     clear: () => remember(null),
-    checkSession: () => request('session'),
+    overview: () => request('overview'),
+    world: () => request('world'),
+    profile: frame => request('profile', {frame}),
+    admin: data => request('admin',data),
     login: (username, password) => identify('login', {username,password}),
     register: (username, password) => identify('register', {username,password}),
     recover: (username, recoveryCode, newPassword) => identify('account/recover', {username,recoveryCode,newPassword}),
@@ -83,8 +86,8 @@
     },
     leaderboard: () => request('leaderboard', null, false),
     current: () => request('matches/current'),
-    create: (rank, playerSide, replace) => request('matches/create', {
-      rules: { rank, scenario: 'split' }, playerSide, replace
+    create: (rank, playerSide, replace, options) => request('matches/create', {
+      rules: { rank, scenario: 'split' }, playerSide, replace, sector:options.sector, mission:options.mission
     }),
     discard: ref => match('discard', ref),
     surrender: ref => match('surrender', ref),

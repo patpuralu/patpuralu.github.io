@@ -2,6 +2,7 @@
 function createOnlineRoom({t, prepare, chooseLocal, ready, onMenu}) {
   const $ = id => document.getElementById(id);
   const api = CybertronOnline;
+  const ops = createOperations({t, api, ready, onLaunch: () => prepare(false, reference())});
   const pages = ['modeSelect', 'onlinePanel', 'setupPanel'];
   const auth = {login: 'loginOnline', register: 'registerOnline', recover: 'recoverOnline'};
   let viewId = 0, boardId = 0;
@@ -10,6 +11,8 @@ function createOnlineRoom({t, prepare, chooseLocal, ready, onMenu}) {
 
   function message(code) {
     const text = {
+      MAINTENANCE: ['Las nuevas partidas están en pausa. Puedes continuar la tuya.', 'New games are paused. You can continue your game.'],
+      SETUP_REQUIRED: ['Falta instalar la actualización de D1.', 'D1 update required.'],
       BUSY: ['Conectando…', 'Connecting…'],
       LOADING: ['Buscando tu partida…', 'Checking for an active game…'],
       LOST: ['No se ha podido confirmar la orden. Sincroniza antes de continuar.', 'Order unconfirmed. Sync before continuing.'],
@@ -68,17 +71,19 @@ function createOnlineRoom({t, prepare, chooseLocal, ready, onMenu}) {
     $('onlinePanel').querySelectorAll('button,input').forEach(button => {
       if (button.id !== 'openLeaderboard') button.disabled = value && !(button.id === 'backFromOnline' && status === 'LOADING');
     });
-    $('continueOnline').disabled = $('playOnline').disabled = value || !ready();
+    $('continueOnline').disabled = value || !ready();
+    $('playOnline').disabled = value || !ready() || ops.paused();
   }
 
   function labels() {
+    ops.labels();
     $('passwordLabel').textContent = mode === 'recover' ? t('Nueva contraseña','New password') : t('Contraseña','Password');
     $('playOnline').textContent = current ? t('Nueva partida','New game') : t('Jugar','Play');
     $('playOnline').classList.toggle('newGame', !!current);
     if (current) {
-      const s = current.state;
+      const s = {side:current.side,level:Fronts.size(current.rank),round:current.round};
       $('netFaction').textContent = s.side === 1 ? 'Autobots' : 'Decepticons';
-      $('netRound').textContent = Fronts.name(Fronts.ranks[Fronts.difficulty(s)], t) +
+      $('netRound').textContent = Fronts.name(Fronts.ranks[current.rank], t) +
         t(' · Ronda ', ' · Round ') + s.round + ' / ' + Cities.rounds(s);
       $('pendingOnline').dataset.t = s.side;
     }
@@ -103,6 +108,7 @@ function createOnlineRoom({t, prepare, chooseLocal, ready, onMenu}) {
   }
 
   function signedOut(code = '') {
+    ops.clear();
     current = null;
     $('onlineExisting').hidden = $('forgetOnline').hidden = $('retryOnline').hidden = true;
     $('onlineUsername').textContent = $('netPoints').textContent = $('netAvatar').textContent = '';
@@ -130,6 +136,7 @@ function createOnlineRoom({t, prepare, chooseLocal, ready, onMenu}) {
   }
 
   async function lobby(note = '') {
+    ops.clear();
     show('onlinePanel');
     current = null;
     $('onlineActions').hidden = $('onlineExisting').hidden = $('onlineRegister').hidden = true;
@@ -140,7 +147,7 @@ function createOnlineRoom({t, prepare, chooseLocal, ready, onMenu}) {
     // Consultar el estado no impide volver a la pantalla de modos.
     $('backFromOnline').disabled = false;
     notify('LOADING');
-    const result = await api.checkSession();
+    const result = await api.overview();
     if (visit !== viewId) return;
     if (!result.success || !result.commander) {
       lock(false);
@@ -154,17 +161,8 @@ function createOnlineRoom({t, prepare, chooseLocal, ready, onMenu}) {
     $('legacyPasswordSetup').hidden = hasPassword !== false;
     $('onlineExisting').hidden = $('forgetOnline').hidden = false;
     if (hasPassword !== false) {
-      const data = await api.current();
-      if (visit !== viewId) return;
-      if (!data.success || (!data.match && data.code !== 'NO_ACTIVE_MATCH')) {
-        lock(false);
-        return fail(data.code, true);
-      }
-      if (data.match && !War.valid(data.match.state)) {
-        lock(false);
-        return fail('MATCH_STATE_CORRUPTED', true);
-      }
-      current = data.match;
+      current = result.match;
+      ops.openSession(result);
       $('pendingOnline').hidden = !current;
       $('onlineActions').hidden = false;
     }
@@ -280,5 +278,5 @@ function createOnlineRoom({t, prepare, chooseLocal, ready, onMenu}) {
   });
   $('refreshLeaderboard').onclick = ranking;
   $('closeLeaderboard').onclick = () => $('leaderboardPanel').close();
-  return { show, lobby, labels, message, confirmChange };
+  return { show, lobby, labels, message, confirmChange, ops };
 }

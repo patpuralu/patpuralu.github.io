@@ -36,6 +36,7 @@ function createScene({
   let selected = 0;
   const patrol = PatrolFire.clock();
   const cinema = $('cinema');
+  const operations = $('ops');
   const scope = $('radar');
   let tracers = null;
   let lastTrace = 0;
@@ -255,7 +256,7 @@ function createScene({
 
   function loop(now) {
     if (!running) return;
-    if (!document.hidden && cinema.hidden) {
+    if (!document.hidden && cinema.hidden && !operations?.open) {
       if (!scope.hidden && view.poses && !isLocked()) {
         patrol.reset();
         tracers=null;

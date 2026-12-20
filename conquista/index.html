@@ -4,9 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="#060d18">
-    <meta name="description" content="Cybertron: Conquista V1. Estrategia por turnos en un planeta 3D con control territorial y combate orbital.">
+    <meta name="description" content="Cybertron: Conquista V1.1. Estrategia 3D por turnos, guerra global PvE en Unicron y misiones especiales.">
     <link rel="icon" type="image/svg+xml" href="img/conquista.svg">
-    <title>Cybertron: Conquista · V1</title>
+    <title>Cybertron: Conquista · V1.1</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/orbita.css">
     <link rel="stylesheet" href="css/acciones.css">
@@ -19,7 +19,8 @@
     <link rel="stylesheet" href="css/war.css">
     <link rel="stylesheet" href="css/release.css">
     <link rel="stylesheet" href="css/command-deck.css">
-    <link rel="stylesheet" href="css/mode-select.css?v=1-pve">
+    <link rel="stylesheet" href="css/mode-select.css?v=11-war">
+    <link rel="stylesheet" href="css/global-war.css?v=11-war">
     <link rel="preload" href="assets/ships.js" as="script">
   </head>
   <body>
@@ -152,7 +153,7 @@
 
           <div id="intro">
             <section id="modeSelect" class="modeSelect" aria-labelledby="modeTitle">
-              <small class="netTag" data-es="V1  /  MODO DE JUEGO" data-en="V1  /  GAME MODE"></small>
+              <small class="netTag" data-es="V1.1  /  MODO DE JUEGO" data-en="V1.1  /  GAME MODE"></small>
               <h2 id="modeTitle" data-es="¿Cómo quieres jugar?" data-en="How do you want to play?"></h2>
               <button id="chooseLocal" class="modeChoice">
                 <svg class="netIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v4M8 21h8"/></svg>
@@ -180,9 +181,9 @@
               </div>
 
               <section id="onlineExisting" hidden>
-                <div class="netProfile">
+                <div class="netProfile" id="pilotCard">
                   <div id="netAvatar" aria-hidden="true"></div>
-                  <div><small data-es="Comandante" data-en="Commander"></small><b id="onlineUsername"></b></div>
+                  <div><small id="rankName"></small><b id="onlineUsername"></b></div>
                   <div><small data-es="Puntos" data-en="Points"></small><b id="netPoints"></b></div>
                 </div>
                 <form id="legacyPasswordSetup" method="post" hidden>
@@ -191,12 +192,30 @@
                   <button class="netPrimary" id="setLegacyPassword" data-es="Proteger cuenta" data-en="Secure account"></button>
                 </form>
                 <div id="onlineActions" hidden>
+                  <p class="opNotice" id="opNotice" role="status" hidden></p>
+                  <button id="globalWar" class="warEntry">
+                    <small id="warLabel"></small>
+                    <strong data-es="Guerra global" data-en="Global war"></strong>
+                    <span>UNICRON <b>↗</b></span>
+                  </button>
+                  <div class="opsQuick">
+                    <button id="myMissions">
+                      <svg class="netIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg>
+                      <span data-es="Misiones" data-en="Missions"></span>
+                    </button>
+                    <button id="myProfile">
+                      <svg class="netIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l8-2 8 2v10l-8 8-8-8ZM8 9l4 3 4-3m-8 4 4 3 4-3"/></svg>
+                      <span data-es="Expediente" data-en="Profile"></span>
+                    </button>
+                  </div>
+                  <button id="myAdmin" data-es="Panel privado" data-en="Admin panel" hidden></button>
                   <article id="pendingOnline" hidden>
                     <div class="netBar">
                       <small data-es="Partida en curso" data-en="Active game"></small>
                       <button id="discardOnline" data-es="Borrar partida" data-en="Delete game"></button>
                     </div>
                     <b id="netFaction"></b>
+                    <div id="pendingTarget" hidden></div>
                     <span id="netRound"></span>
                     <button class="netPrimary" id="continueOnline" data-es="Continuar" data-en="Continue"></button>
                   </article>
@@ -268,6 +287,11 @@
               </div>
               <p id="levelHint"></p>
             </fieldset>
+            <div id="deployment" hidden>
+              <button id="sectorChoice"></button>
+              <button id="missionChoice"></button>
+              <p id="objectiveExtra"></p>
+            </div>
             <div id="netSetup" hidden>
               <label><input id="netCinema" type="checkbox" checked>
                 <span data-es="Cinemáticas" data-en="Cinematics"></span></label>
@@ -309,6 +333,10 @@
                 <button id="cinemaToggle" aria-pressed="true" data-es="Cine" data-en="Films"></button>
                 <button id="netExit" data-es="Salir al menú" data-en="Exit to menu"></button>
               </div>
+              <details id="opBrief" hidden>
+                <summary id="briefTitle"></summary>
+                <span id="briefObjective"></span>
+              </details>
               <button id="netSkip" hidden data-es="Omitir animaciones del rival" data-en="Skip enemy animations"></button>
               <p class="netMessage" id="netError" role="alert" hidden></p>
               <button id="netReload" hidden data-es="Sincronizar partida" data-en="Sync game"></button>
@@ -383,6 +411,7 @@
             <h2 id="verdict"></h2><p id="reason"></p>
             <div id="reportStats"></div>
             <div id="netAward" hidden></div>
+            <div id="opReward" hidden></div>
             <button class="netBoard" id="resultBoard" hidden></button>
             <button id="finalHistory" data-es="Historial de la guerra" data-en="War history"></button>
             <button class="action" id="again" data-es="Nueva partida" data-en="New match"></button>
@@ -391,10 +420,121 @@
       </main>
 
       <footer>
-        <span>PATPURA<span class="accent">LU</span> &nbsp; / &nbsp; <span data-es="CONQUISTA V1" data-en="CONQUEST V1"></span></span>
+        <span>PATPURA<span class="accent">LU</span> &nbsp; / &nbsp; <span data-es="CONQUISTA V1.1" data-en="CONQUEST V1.1"></span></span>
         <span id="save"></span>
       </footer>
     </div>
+
+    <dialog id="ops" aria-labelledby="opsTitle">
+      <div class="opsTop">
+        <small id="opsTitle">CYBERTRON / V1.1</small>
+        <button id="opsClose" autofocus data-es="Cerrar ×" data-en="Close ×"></button>
+      </div>
+      <div class="opsTabs">
+        <button data-ops="world" data-es="Guerra global" data-en="Global war"></button>
+        <button data-ops="missions" data-es="Misiones" data-en="Missions"></button>
+        <button data-ops="profile" data-es="Expediente" data-en="Profile"></button>
+        <button data-ops="admin" data-es="Admin" data-en="Admin" hidden></button>
+      </div>
+      <p class="opNotice" id="opsMessage" role="status" hidden></p>
+      <section id="worldPage" hidden>
+        <div class="warSpace">
+          <div id="orbitView">
+            <img id="warFallback" src="war/preview.webp" alt="Unicron">
+            <canvas id="uniMesh" aria-hidden="true"></canvas>
+            <canvas id="uniFx" aria-hidden="true"></canvas>
+            <div id="sectorPins"></div>
+            <div id="warFilm" hidden>
+              <small id="warFilmTitle"></small>
+              <b id="warWinner"></b>
+              <button id="skipWar" data-es="Omitir" data-en="Skip"></button>
+            </div>
+          </div>
+          <div class="mapTop">
+            <span>UNICRON</span><span id="mapTimer"></span>
+          </div>
+          <div class="mapFoot">
+            <div class="uniTools">
+              <button id="uniMinus" aria-label="Alejar / Zoom out">−</button>
+              <button id="uniReset" data-es="Centrar" data-en="Center"></button>
+              <button id="uniPlus" aria-label="Acercar / Zoom in">+</button>
+            </div>
+            <span id="meshState" role="status"></span>
+            <a href="war/CREDITS.txt" target="_blank" rel="noopener">K Animator · CC BY 4.0</a>
+          </div>
+        </div>
+        <div class="warDesk">
+          <div class="netBar">
+            <small id="weekLabel"></small>
+            <button id="refreshWar" data-es="Actualizar" data-en="Refresh"></button>
+          </div>
+          <div class="warScore">
+            <b id="globalAuto"></b><b id="globalDec"></b>
+          </div>
+          <div id="warTrack"></div>
+          <div class="netBar"><span id="lastWinner"></span><button id="watchLast" hidden data-es="Ver cierre" data-en="Replay"></button></div>
+          <div id="frontList"></div>
+          <div id="sectorInfo">
+            <small id="opControl"></small>
+            <h2 id="sectorTitle"></h2>
+            <div id="influenceStats"></div>
+          </div>
+          <p id="warRules"></p>
+          <button id="deploySector" class="opsMain" disabled data-es="Elige un sector" data-en="Pick a sector"></button>
+        </div>
+      </section>
+
+      <section id="missionsPage" class="opsSection" hidden>
+        <small id="dailyTime"></small>
+        <h2 data-es="Misiones especiales" data-en="Special missions"></h2>
+        <p id="missionRules"></p>
+        <div id="missionGrid"></div>
+        <button id="normalGame" data-es="Jugar sin misión" data-en="Play without a mission"></button>
+      </section>
+
+      <section id="profilePage" class="opsSection" hidden>
+        <div class="opsProfileTop">
+          <div id="rankMark"></div>
+          <div>
+            <small id="profileRank"></small>
+            <h2 id="profileName"></h2>
+            <p id="rankProgress"></p>
+          </div>
+        </div>
+        <div id="rankLine"><i></i></div>
+        <div id="pilotStats" class="statsGrid"></div>
+        <h3 data-es="Medallas de campaña" data-en="Campaign medals"></h3>
+        <div id="medalList"></div>
+        <h3 data-es="Marcos de rango" data-en="Rank frames"></h3>
+        <div id="frameList"></div>
+      </section>
+
+      <section id="adminPage" class="opsSection" hidden>
+        <small data-es="ACCESO RESTRINGIDO" data-en="RESTRICTED ACCESS"></small>
+        <div class="netBar">
+          <h2 data-es="Operaciones" data-en="Operations"></h2>
+          <button id="refreshAdmin" data-es="Actualizar" data-en="Refresh"></button>
+        </div>
+        <div id="adminStats" class="statsGrid"></div>
+        <p id="adminState"></p>
+        <form id="adminForm" hidden>
+          <label><span data-es="Aviso en español" data-en="Spanish notice"></span><textarea id="newsEs" rows="2" maxlength="160"></textarea></label>
+          <label><span data-es="Aviso en inglés" data-en="English notice"></span><textarea id="newsEn" rows="2" maxlength="160"></textarea></label>
+          <label><span data-es="Evento global" data-en="Global event"></span>
+            <select id="eventOp">
+              <option value="keep" data-es="Mantener el estado actual" data-en="Keep current status"></option>
+              <option value="start" data-es="Doble influencia durante 2 horas" data-en="Double influence for 2 hours"></option>
+              <option value="stop" data-es="Finalizar evento" data-en="End event"></option>
+            </select>
+          </label>
+          <label class="pauseGames">
+            <input id="pauseNew" type="checkbox">
+            <span data-es="Mantenimiento · Pausar nuevas partidas y permitir continuar las activas" data-en="Maintenance · Pause new games and allow ongoing games to continue"></span>
+          </label>
+          <button class="opsMain" id="saveAdmin" data-es="Publicar cambios" data-en="Publish changes"></button>
+        </form>
+      </section>
+    </dialog>
 
     <template id="rankLabel">
       <svg class="netIcon" viewBox="0 0 24 24" aria-hidden="true">
@@ -586,7 +726,7 @@
     <script src="js/chronicle.js"></script>
     <script src="js/orbital-support.js"></script>
     <script src="js/rules.js"></script>
-    <script src="js/opponent.js?v=1-pve"></script>
+    <script src="js/opponent.js?v=11-war"></script>
     <script src="js/planet.js"></script>
     <script src="js/lite.js"></script>
     <script src="js/radio.js"></script>
@@ -606,7 +746,7 @@
     <script src="js/patrol-fire.js"></script>
     <script src="js/salvage.js?v=1-refit"></script>
     <script src="js/orbital-battle.js?v=1-refit"></script>
-    <script src="js/scene.js"></script>
+    <script src="js/scene.js?v=11-war"></script>
     <script src="js/briefing.js"></script>
     <script src="js/deck.js"></script>
     <script src="js/photography.js"></script>
@@ -622,8 +762,10 @@
     <script src="js/training.js"></script>
     <script src="js/archive.js"></script>
     <script src="js/war-room.js"></script>
-    <script src="js/online-client.js?v=1-pve"></script>
-    <script src="js/online-room.js?v=1-pve"></script>
-    <script src="js/game.js?v=1-pve"></script>
+    <script src="js/online-client.js?v=11-war"></script>
+    <script src="js/unicron.js?v=11-war"></script>
+    <script src="js/operations.js?v=11-war"></script>
+    <script src="js/online-room.js?v=11-war"></script>
+    <script src="js/game.js?v=11-war"></script>
   </body>
 </html>
