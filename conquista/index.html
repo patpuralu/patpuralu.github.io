@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#060d18">
+    <meta name="description" content="Cybertron: Conquista V1. Estrategia por turnos en un planeta 3D con control territorial y combate orbital.">
+    <link rel="icon" type="image/svg+xml" href="img/conquista.svg">
+    <title>Cybertron: Conquista · V1</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/orbita.css">
+    <link rel="stylesheet" href="css/acciones.css">
+    <link rel="stylesheet" href="css/mission.css">
+    <link rel="stylesheet" href="css/conquista.css">
+    <link rel="stylesheet" href="css/cities.css">
+    <link rel="stylesheet" href="css/radar.css">
+    <link rel="stylesheet" href="css/command.css">
+    <link rel="stylesheet" href="css/operations.css">
+    <link rel="stylesheet" href="css/war.css">
+    <link rel="stylesheet" href="css/release.css">
+    <link rel="stylesheet" href="css/command-deck.css">
+    <link rel="stylesheet" href="css/mode-select.css?v=1-pve">
+    <link rel="preload" href="assets/ships.js" as="script">
+  </head>
+  <body>
+    <div class="shell">
+
+      <header>
+        <div class="brand">
+          <span class="wordmark">PATPUR<em>ALU</em></span>
+          <svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M24 3 43 14V34L24 45 5 34V14Z M5 14 24 25 43 14 M24 25V45 M14 19V9 M34 19V9 M5 24 24 35 43 24"/>
+            <path d="m24 10 8 5-8 5-8-5Z" fill="currentColor" stroke="none"/>
+          </svg>
+          <div>
+            <h1>CYBERTRON</h1><b data-es="CONQUISTA" data-en="CONQUEST"></b>
+          </div>
+        </div>
+
+        <nav>
+          <a id="back" hidden data-es="↖ Inicio" data-en="↖ Home"></a>
+          <button id="sound" aria-pressed="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 9h4l5-4v14l-5-4H3z"/>
+              <path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18 5a9.5 9.5 0 0 1 0 14"/>
+              <path class="silent" d="m16 9 6 6m0-6-6 6"/>
+            </svg>
+            <span id="audioText"></span>
+          </button>
+          <button id="mix" aria-label="Audio">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path d="M5 3v9m0 5v4M12 3v3m0 5v10M19 3v10m0 5v3"/>
+              <circle cx="5" cy="14.5" r="2.5"/><circle cx="12" cy="8.5" r="2.5"/><circle cx="19" cy="15.5" r="2.5"/>
+            </svg>
+          </button>
+          <button id="restart" hidden><span data-es="Reiniciar" data-en="Restart"></span></button>
+          <button id="help"><span data-es="Guía" data-en="Rules"></span> <b>?</b></button>
+          <button id="lang">EN</button>
+        </nav>
+      </header>
+
+      <p role="alert" id="warning" hidden></p>
+      <main>
+
+        <section class="field">
+          <div class="score">
+            <div class="team" data-t="1">
+              <img src="img/autobots.webp" alt=""><b>Autobots</b><strong id="score1">3</strong>
+            </div>
+            <div id="target"></div>
+            <div class="team" data-t="2">
+              <strong id="score2">3</strong><b>Decepticons</b><img src="img/decepticons.webp" alt="">
+            </div>
+          </div>
+          <div id="bars" aria-hidden="true"></div>
+          <div id="stage">
+            <section id="radar" hidden>
+              <div class="line">
+                <small id="radarTitle"></small>
+                <button id="radarSize" aria-label="Ciudades / Cities" aria-pressed="false">☷</button>
+                <button id="radarClose" aria-label="Cerrar / Close">×</button>
+              </div>
+              <div class="radarBody">
+                <canvas id="scope" width="720" height="720"></canvas>
+                <div id="radarCities"></div>
+              </div>
+              <div class="echoLine">
+                <output id="sighting"></output>
+                <span id="echoDetails"></span>
+                <p id="radarNote"></p>
+              </div>
+            </section>
+            <div class="halo"></div>
+            <div class="orbit">
+              <b></b>
+            </div>
+            <canvas id="lite" hidden aria-hidden="true"></canvas>
+            <canvas id="planet" aria-hidden="true"></canvas>
+            <svg id="paths" aria-hidden="true">
+            </svg>
+            <canvas id="scars" aria-hidden="true"></canvas>
+            <canvas id="shipCanvas" aria-hidden="true"></canvas>
+            <canvas id="orbitFx" aria-hidden="true"></canvas>
+            <div id="shipPins">
+              <button id="ark">ARK</button>
+              <button id="nemesis">NEMESIS</button>
+            </div>
+            <div id="pins"></div>
+            <canvas id="fx" aria-hidden="true"></canvas>
+            <div class="scope" aria-hidden="true"></div>
+            <div id="onAir" hidden></div>
+            <div id="hitReport" hidden></div>
+            <div id="readout" hidden role="status"></div>
+            <div id="load">
+              <div class="loader"></div><span data-es="Cargando Cybertron…" data-en="Loading Cybertron…"></span>
+            </div>
+            <div id="tag"></div>
+            <div id="heading"></div>
+          </div>
+          <div id="fleetLine">
+            <button id="focus1" data-t="1"></button>
+            <span id="contact"></span>
+            <button id="focus2" data-t="2"></button>
+          </div>
+          <div id="sensors" hidden>
+            <button id="scan" aria-pressed="false">
+              <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.65" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5"/><path d="M12 12 20 4"/>
+              </svg>
+              <span data-es="Radar" data-en="Radar"></span>
+            </button>
+            <button id="replay" disabled data-es="↺ Mi jugada" data-en="↺ My move"></button>
+            <button id="speed">1×</button>
+            <button id="expand" aria-label="Pantalla completa / Fullscreen">⛶</button>
+          </div>
+          <div class="tools">
+            <span id="hint"></span>
+            <div>
+              <select id="quality" aria-label="Calidad gráfica / Graphics quality" disabled>
+                <option value="lite" data-es="Ligero" data-en="Lite"></option>
+                <option value="balanced" data-es="Medio" data-en="Medium"></option>
+                <option value="high" data-es="Calidad" data-en="High"></option>
+              </select>
+              <button id="spin" aria-label="Giro automático / Auto rotation">↻</button>
+              <button id="center" data-es="Centrar" data-en="Center"></button>
+              <button id="toggle"></button>
+            </div>
+          </div>
+        </section>
+
+        <aside>
+
+          <div id="intro">
+            <section id="modeSelect" class="modeSelect" aria-labelledby="modeTitle">
+              <small class="netTag" data-es="V1  /  MODO DE JUEGO" data-en="V1  /  GAME MODE"></small>
+              <h2 id="modeTitle" data-es="¿Cómo quieres jugar?" data-en="How do you want to play?"></h2>
+              <button id="chooseLocal" class="modeChoice">
+                <svg class="netIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v4M8 21h8"/></svg>
+                <span><b data-es="Jugar en local" data-en="Play locally"></b>
+                  <span data-es="Partidas en este dispositivo" data-en="Games on this device"></span></span>
+              </button>
+              <button id="chooseOnline" class="modeChoice netChoice">
+                <svg class="netIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q-8 9 0 18M12 3q8 9 0 18"/></svg>
+                <span><b data-es="Jugar online" data-en="Play online"></b>
+                  <span data-es="Contra la IA · Clasificación global" data-en="Against AI · Global leaderboard"></span></span>
+              </button>
+            </section>
+
+            <section id="onlinePanel" aria-labelledby="onlineTitle" hidden>
+              <div class="netBar">
+                <small class="netTag">ONLINE / PvE</small>
+                <button id="backFromOnline" class="modeBack" data-es="Cambiar modo" data-en="Change mode"></button>
+              </div>
+              <h2 id="onlineTitle" data-es="Centro de mando" data-en="Command center"></h2>
+              <div class="netBeta" role="note">
+                <svg class="netIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3Zm0 6v5m0 3v.2"/></svg>
+                <div><b data-es="Modo experimental" data-en="Experimental mode"></b>
+                  <span data-es="Juegas contra la IA. Puede haber interrupciones al guardar." data-en="You play against AI. Saving may be interrupted."></span>
+                </div>
+              </div>
+
+              <section id="onlineExisting" hidden>
+                <div class="netProfile">
+                  <div id="netAvatar" aria-hidden="true"></div>
+                  <div><small data-es="Comandante" data-en="Commander"></small><b id="onlineUsername"></b></div>
+                  <div><small data-es="Puntos" data-en="Points"></small><b id="netPoints"></b></div>
+                </div>
+                <form id="legacyPasswordSetup" method="post" hidden>
+                  <label for="legacyPassword" data-es="Elige tu contraseña (10 a 128 caracteres)" data-en="Choose your password (10–128 characters)"></label>
+                  <input id="legacyPassword" type="password" autocomplete="new-password" minlength="10" maxlength="128" required>
+                  <button class="netPrimary" id="setLegacyPassword" data-es="Proteger cuenta" data-en="Secure account"></button>
+                </form>
+                <div id="onlineActions" hidden>
+                  <article id="pendingOnline" hidden>
+                    <div class="netBar">
+                      <small data-es="Partida en curso" data-en="Active game"></small>
+                      <button id="discardOnline" data-es="Borrar partida" data-en="Delete game"></button>
+                    </div>
+                    <b id="netFaction"></b>
+                    <span id="netRound"></span>
+                    <button class="netPrimary" id="continueOnline" data-es="Continuar" data-en="Continue"></button>
+                  </article>
+                  <button class="netPrimary" id="playOnline"></button>
+                </div>
+              </section>
+
+              <div id="onlineRegister" hidden>
+                <div class="netSwitch">
+                  <button id="loginTab" aria-pressed="true" data-es="Iniciar sesión" data-en="Sign in"></button>
+                  <button id="registerTab" aria-pressed="false" data-es="Crear cuenta" data-en="Create account"></button>
+                </div>
+                <form id="accountForm" method="post">
+                  <label for="commanderName" data-es="Comandante" data-en="Commander"></label>
+                  <input id="commanderName" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" minlength="3" maxlength="20" required>
+                  <div id="recoveryPanel" hidden>
+                    <label for="recoveryCode" data-es="Código de recuperación" data-en="Recovery code"></label>
+                    <input id="recoveryCode" type="password" autocomplete="off" maxlength="64">
+                  </div>
+                  <label for="commanderPassword" id="passwordLabel"></label>
+                  <input id="commanderPassword" type="password" autocomplete="current-password" maxlength="128" required>
+                  <span id="accountHelp" data-es="Nombre de 3 a 20 caracteres. Contraseña de 10 a 128." data-en="Name of 3–20 characters. Password of 10–128 characters." hidden></span>
+                  <button type="submit" class="netPrimary" id="loginOnline" data-es="Entrar" data-en="Sign in"></button>
+                  <button type="submit" class="netPrimary" id="registerOnline" data-es="Crear comandante" data-en="Create commander" hidden></button>
+                  <button type="submit" class="netPrimary" id="recoverOnline" data-es="Recuperar cuenta" data-en="Recover account" hidden></button>
+                </form>
+                <button id="showRecovery" class="netLink" data-es="He olvidado mi contraseña" data-en="I forgot my password"></button>
+              </div>
+              <section id="recoveryReveal" hidden>
+                <b data-es="Guarda tu código de recuperación" data-en="Save your recovery code"></b>
+                <span data-es="Solo se muestra una vez. Guárdalo en privado. Sustituye a cualquier código anterior." data-en="Shown only once. Keep it private. This replaces any previous code."></span>
+                <code id="recoveryValue"></code>
+                <button id="copyRecovery" data-es="Copiar código" data-en="Copy code"></button>
+                <button id="doneRecovery" class="netPrimary" data-es="Ya lo he guardado" data-en="I’ve saved it"></button>
+              </section>
+              <p id="onlineStatus" class="netMessage" role="status" hidden></p>
+              <button id="retryOnline" hidden data-es="Volver a conectar" data-en="Reconnect"></button>
+              <button id="openLeaderboard" class="netBoard"></button>
+              <button id="forgetOnline" class="netLink" hidden data-es="Cerrar sesión" data-en="Sign out"></button>
+            </section>
+
+            <div id="setupPanel" hidden>
+              <div class="netBar">
+                <small id="setupMode"></small>
+                <button id="backToModes" class="modeBack"></button>
+              </div>
+            <h2 data-es="Elige tu bando" data-en="Choose your side"></h2>
+            <p id="objective"></p>
+            <div class="matchStats">
+              <div><small data-es="Ciudades" data-en="Cities"></small><b id="matchCount"></b></div>
+              <div><small data-es="Objetivo" data-en="Goal"></small><b id="matchGoal"></b></div>
+              <div><small data-es="Rondas" data-en="Rounds"></small><b id="matchRounds"></b></div>
+            </div>
+            <button id="red" class="pick" data-t="1"><img src="img/autobots.webp" alt=""><span>Autobots</span><i>→</i></button>
+            <button id="purple" class="pick" data-t="2"><img src="img/decepticons.webp" alt=""><span>Decepticons</span><i>→</i></button>
+            <button id="configure">
+              <small data-es="Escenario" data-en="Scenario"></small>
+              <strong id="scenarioName"></strong>
+              <span data-es="Configurar ›" data-en="Configure ›"></span>
+            </button>
+            <fieldset class="levels">
+              <legend data-es="Dificultad" data-en="Difficulty"></legend>
+              <div id="levels">
+                <button data-rank="0" data-es="Muy fácil" data-en="Very easy"></button>
+                <button data-rank="1" data-level="0" data-es="Fácil" data-en="Easy"></button>
+                <button data-rank="2" data-level="1" data-es="Normal" data-en="Normal"></button>
+                <button data-rank="3" data-level="2" data-es="Difícil" data-en="Hard"></button>
+                <button data-rank="4" data-es="Experto" data-en="Expert"></button>
+              </div>
+              <p id="levelHint"></p>
+            </fieldset>
+            <div id="netSetup" hidden>
+              <label><input id="netCinema" type="checkbox" checked>
+                <span data-es="Cinemáticas" data-en="Cinematics"></span></label>
+              <span id="netReward"></span>
+            </div>
+            <p class="netMessage" role="status" id="setupStatus" hidden></p>
+            <button id="start" class="action" disabled></button>
+            <button class="netBoard" id="setupBoard" hidden></button>
+            <div class="archiveRow">
+              <button id="resume" hidden></button>
+              <button id="archive" data-es="Mis guerras" data-en="My wars"></button>
+            </div>
+            <button id="training" disabled>
+              <span data-es="Misión tutorial" data-en="Tutorial mission"></span>
+              <small data-es="Operación Relevo" data-en="Operation Lifeline"></small>
+            </button>
+            </div>
+          </div>
+
+          <section id="lesson" hidden>
+            <div class="line">
+              <small id="lessonStep"></small>
+              <button id="leaveLesson" data-es="Salir" data-en="Exit"></button>
+            </div>
+            <progress id="lessonBar" max="1"></progress>
+            <h3 id="lessonTitle"></h3>
+            <p id="lessonTask" aria-live="polite"></p>
+            <p id="lessonError" role="status" hidden></p>
+            <div class="line">
+              <button id="repeatLesson" data-es="Volver al objetivo" data-en="Focus objective"></button>
+              <button id="skipLesson" data-es="Siguiente bloque" data-en="Next section"></button>
+            </div>
+          </section>
+
+          <div id="play" hidden>
+            <div id="netHud" hidden>
+              <div class="netBar">
+                <span id="netSync" role="status"></span>
+                <button id="cinemaToggle" aria-pressed="true" data-es="Cine" data-en="Films"></button>
+                <button id="netExit" data-es="Salir al menú" data-en="Exit to menu"></button>
+              </div>
+              <button id="netSkip" hidden data-es="Omitir animaciones del rival" data-en="Skip enemy animations"></button>
+              <p class="netMessage" id="netError" role="alert" hidden></p>
+              <button id="netReload" hidden data-es="Sincronizar partida" data-en="Sync game"></button>
+            </div>
+            <div class="line">
+              <small id="round"></small><span id="player"></span>
+            </div>
+            <div class="line turn">
+              <strong id="turn"></strong>
+              <div id="orders"></div>
+            </div>
+            <div id="modes">
+              <button id="landTab" data-es="Superficie" data-en="Surface"></button>
+              <button id="spaceTab"></button>
+            </div>
+            <div id="missionStatus" role="status" hidden></div>
+            <div class="detail">
+              <span id="damage" hidden></span>
+              <small id="owner"></small>
+              <div class="line">
+                <h2 id="city"></h2>
+                <div class="arrows">
+                  <button id="prev" aria-label="Anterior / Previous">‹</button>
+                  <button id="next" aria-label="Siguiente / Next">›</button>
+                </div>
+              </div>
+              <div id="facts"></div>
+              <div id="sector" hidden></div>
+              <div id="spacePanel" hidden></div>
+              <div id="groundPanel">
+                <p id="plan"></p>
+                <button id="action" class="action"></button>
+                <button id="launch"></button>
+                <div id="assault" hidden></div>
+                <button id="jump"></button>
+                <div id="supply" hidden>
+                  <div class="transfer-tabs">
+                    <button id="move" data-es="Enviar tropas" data-en="Send troops"></button>
+                    <button id="retreat" data-es="Retirada" data-en="Retreat"></button>
+                  </div>
+                  <div id="transfer" hidden>
+                    <div class="line">
+                      <small id="transferTitle"></small>
+                      <button id="cancel" data-es="Cancelar" data-en="Cancel"></button>
+                    </div>
+                    <div id="destinations"></div>
+                    <div id="quantities" role="group" aria-label="Cantidad / Amount"></div>
+                    <div id="forecast" aria-live="polite"></div>
+                    <button id="send" class="action"></button>
+                  </div>
+                </div>
+                <small id="routes" data-es="Ciudades vecinas" data-en="Neighboring cities"></small>
+                <div id="neighbors"></div>
+              </div>
+            </div>
+            <div class="turnButtons">
+              <button id="end"></button>
+              <button id="history" data-es="Historial" data-en="History"></button>
+            </div>
+            <button class="netBoard" id="matchBoard" hidden></button>
+            <button id="surrender" data-es="Rendirse y evacuar" data-en="Surrender and evacuate"></button>
+
+            <section class="feed">
+              <small data-es="ÚLTIMAS ÓRDENES" data-en="LATEST ORDERS"></small>
+              <div id="events" aria-live="polite"></div>
+            </section>
+          </div>
+
+          <div id="result" hidden role="status">
+            <small id="finalRound"></small>
+            <img id="medal" alt="">
+            <h2 id="verdict"></h2><p id="reason"></p>
+            <div id="reportStats"></div>
+            <div id="netAward" hidden></div>
+            <button class="netBoard" id="resultBoard" hidden></button>
+            <button id="finalHistory" data-es="Historial de la guerra" data-en="War history"></button>
+            <button class="action" id="again" data-es="Nueva partida" data-en="New match"></button>
+          </div>
+        </aside>
+      </main>
+
+      <footer>
+        <span>PATPURA<span class="accent">LU</span> &nbsp; / &nbsp; <span data-es="CONQUISTA V1" data-en="CONQUEST V1"></span></span>
+        <span id="save"></span>
+      </footer>
+    </div>
+
+    <template id="rankLabel">
+      <svg class="netIcon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 4h12v5c0 9-12 9-12 0zM6 6H2q0 6 5 6m11-6h4q0 6-5 6m-5 4v4m-5 1h10"/>
+      </svg>
+      <span data-es="Clasificación global" data-en="Global leaderboard"></span>
+    </template>
+    <dialog id="leaderboardPanel" class="netDialog" aria-labelledby="rankTitle">
+      <div class="netBar">
+        <small class="netTag">CYBERTRON / PvE</small>
+        <button id="closeLeaderboard" autofocus data-es="Cerrar" data-en="Close"></button>
+      </div>
+      <h2 id="rankTitle" data-es="Clasificación global" data-en="Global leaderboard"></h2>
+      <p role="status" id="rankStatus"></p>
+      <div class="rankScroll">
+        <table id="rankTable" hidden>
+          <thead><tr><th data-es="Comandante" data-en="Commander"></th><th data-es="Puntos" data-en="Points"></th></tr></thead>
+          <tbody id="rankRows"></tbody>
+        </table>
+      </div>
+      <button id="refreshLeaderboard" data-es="Actualizar" data-en="Refresh"></button>
+    </dialog>
+    <dialog id="netConfirm" class="netDialog" aria-labelledby="netConfirmTitle">
+      <small class="netTag">ONLINE / PvE</small>
+      <h2 id="netConfirmTitle"></h2>
+      <p id="netConfirmText"></p>
+      <div class="netBar">
+        <button id="netCancel" autofocus data-es="Cancelar" data-en="Cancel"></button>
+        <button id="netAccept"></button>
+      </div>
+    </dialog>
+
+    <dialog id="warSetup" class="warDialog" aria-labelledby="setupTitle">
+      <form method="dialog"><button class="close" aria-label="Cerrar / Close">×</button></form>
+      <small data-es="CONQUISTA  /  DESPLIEGUE" data-en="CONQUEST  /  DEPLOYMENT"></small>
+      <h2 id="setupTitle" data-es="Configurar guerra" data-en="Configure war"></h2>
+      <div class="configGrid">
+        <div id="theaters"></div>
+        <div class="ruleFields">
+          <div class="configPair">
+            <label><span data-es="Tu bando" data-en="Your side"></span>
+              <select id="warSide"><option value="1">Autobots</option><option value="2">Decepticons</option></select>
+            </label>
+            <label><span data-es="Dificultad" data-en="Difficulty"></span><select id="warRank"></select></label>
+          </div>
+          <p id="rankHelp"></p>
+          <label><span data-es="Victoria" data-en="Victory"></span>
+            <select id="winRule">
+              <option value="territory" data-es="Dos tercios del mapa" data-en="Two thirds of the map"></option>
+              <option value="elimination" data-es="Eliminar al rival" data-en="Eliminate the opponent"></option>
+              <option value="capitals" data-es="Controlar ambas capitales" data-en="Control both capitals"></option>
+            </select>
+          </label>
+          <label class="neutralSetting"><span data-es="Ciudades neutrales" data-en="Neutral cities"></span> <b id="freeCount"></b>
+            <input id="freeCities" type="range" min="0" step="1">
+          </label>
+          <label><input id="use-capitals" type="checkbox"><span data-es="Capitales estratégicas" data-en="Strategic capitals"></span></label>
+          <label><input id="use-perks" type="checkbox"><span data-es="Ventajas únicas de ciudad" data-en="Unique city perks"></span></label>
+          <label><input id="use-cinema" type="checkbox"><span data-es="Cinemáticas de batalla" data-en="Battle cinematics"></span></label>
+          <div class="reportBox">
+            <small data-es="CIUDADES / TROPAS" data-en="CITIES / TROOPS"></small>
+            <div id="distribution"></div>
+            <p id="configGoal"></p><p id="configCapitals"></p>
+          </div>
+        </div>
+      </div>
+      <div class="configFooter">
+        <button id="applyRules" data-es="Ver en el mapa" data-en="Preview map"></button>
+        <button id="deploy" class="action" data-es="Iniciar conquista" data-en="Start conquest"></button>
+      </div>
+    </dialog>
+    <dialog id="warList" class="warDialog" aria-labelledby="warsTitle">
+      <form method="dialog"><button class="close" aria-label="Cerrar / Close">×</button></form>
+      <small data-es="ARCHIVO LOCAL" data-en="LOCAL ARCHIVE"></small>
+      <h2 id="warsTitle" data-es="Mis guerras" data-en="My wars"></h2>
+      <div id="savedWars"></div>
+    </dialog>
+    <dialog id="journal" class="warDialog" aria-labelledby="journalName">
+      <form method="dialog"><button class="close" aria-label="Cerrar / Close">×</button></form>
+      <small data-es="HISTORIAL DE LA GUERRA" data-en="WAR HISTORY"></small>
+      <h2 id="journalName"></h2>
+      <p id="journalGoal"></p>
+      <div class="journalFilters">
+        <select id="eventFilter" aria-label="Filtrar / Filter">
+          <option value="all" data-es="Todos los sucesos" data-en="All events"></option>
+          <option value="capital" data-es="Capitales y retiradas" data-en="Capitals and retreats"></option>
+          <option value="fleet" data-es="Flota" data-en="Fleet"></option>
+        </select>
+        <label><input id="eventOrder" type="checkbox" checked><span data-es="Recientes primero" data-en="Newest first"></span></label>
+      </div>
+      <ol id="warEvents"></ol>
+    </dialog>
+
+    <dialog id="evacDialog" aria-labelledby="evacTitle">
+      <small data-es="Protocolo de evacuación" data-en="Evacuation protocol"></small>
+      <h2 id="evacTitle" data-es="¿Rendirse?" data-en="Surrender?"></h2>
+      <p id="evacText"></p>
+      <form method="dialog">
+        <button id="stay" autofocus data-es="Seguir jugando" data-en="Keep playing"></button>
+        <button type="button" class="action" id="evacConfirm" data-es="Evacuar tropas" data-en="Evacuate troops"></button>
+      </form>
+    </dialog>
+
+    <dialog id="mixPanel" aria-labelledby="mixTitle">
+      <form method="dialog">
+        <button class="close" aria-label="Cerrar / Close">×</button>
+      </form>
+      <small data-es="CANAL DE RADIO" data-en="RADIO CHANNEL"></small>
+      <h2 id="mixTitle" data-es="Sonido" data-en="Sound"></h2>
+      <div class="line">
+        <label for="voiceMix" data-es="Voces de refuerzo" data-en="Reinforcement voices"></label>
+        <output id="voiceValue" for="voiceMix"></output>
+      </div>
+      <input type="range" min="0" max="100" id="voiceMix">
+      <div class="voiceCheck">
+        <button id="sampleAut" type="button" data-t="1" data-es="Probar Autobots" data-en="Test Autobots"></button>
+        <button id="sampleDec" type="button" data-t="2" data-es="Probar Decepticons" data-en="Test Decepticons"></button>
+      </div>
+      <output id="voiceStatus" aria-live="polite"></output>
+      <div class="line">
+        <label for="fxMix" data-es="Efectos de combate" data-en="Combat effects"></label>
+        <output id="fxValue" for="fxMix"></output>
+      </div>
+      <input type="range" min="0" max="100" id="fxMix">
+      <div class="line">
+        <label for="musicMix" data-es="Música propia" data-en="Your music"></label>
+        <output id="musicValue"></output>
+      </div>
+      <input id="musicMix" type="range" min="0" max="100" value="28">
+      <input id="musicFile" type="file" accept="audio/*">
+      <button id="musicToggle" disabled></button>
+      <audio id="music" loop></audio>
+      <p data-es="Una transmisión por bando y ronda. Los avisos nunca se superponen."
+         data-en="One transmission per side per round. Radio calls never overlap."></p>
+      <form method="dialog">
+        <button class="action" data-es="Hecho" data-en="Done"></button>
+      </form>
+    </dialog>
+
+    <dialog id="guide">
+      <form method="dialog">
+        <button class="close" aria-label="Cerrar / Close">×</button>
+      </form>
+      <small data-es="MANUAL DE CONQUISTA" data-en="FIELD MANUAL"></small>
+      <h2 data-es="Cómo jugar" data-en="How to play"></h2>
+      <ol id="manual">
+      </ol>
+      <form method="dialog">
+        <button class="action" data-es="Entendido" data-en="Got it"></button>
+      </form>
+    </dialog>
+
+    <img id="baked" hidden alt="">
+    <audio id="voiceAut" preload="none" src="audio/RefuerzosAUT.wav" data-backup="audio/RefuerzosAUT.mp3"></audio>
+    <audio id="voiceDec" preload="none" src="audio/RefuerzosDEC.wav" data-backup="audio/RefuerzosDEC.mp3"></audio>
+
+    <audio id="voiceAutEn" preload="none" src="audio/RefuerzoAUT-EN.wav" data-backup="audio/RefuerzoAUT-EN.mp3"></audio>
+    <audio id="voiceDecEn" preload="none" src="audio/RefuerzoDEC-EN.wav" data-backup="audio/RefuerzoDEC-EN.mp3"></audio>
+
+    <section id="cinema" hidden role="dialog" aria-modal="true" aria-labelledby="filmTitle">
+      <div id="wideScreen">
+        <video id="reel" muted playsinline preload="none" aria-hidden="true" hidden></video>
+        <canvas id="film" aria-hidden="true"></canvas>
+        <div class="filmShade"></div>
+        <div class="filmMeta">
+          <small id="filmPort"></small>
+          <strong id="filmTitle"></strong>
+        </div>
+        <div class="filmLoad"><small id="filmLabel"></small><b id="filmCount"></b></div>
+        <div class="filmProgress"><div id="filmBar"></div></div>
+      </div>
+      <button id="filmSkip" data-es="Omitir" data-en="Skip"></button>
+    </section>
+
+    <script src="js/globe-source.js"></script>
+    <script src="assets/surface.js"></script>
+    <script src="assets/ships.js"></script>
+    <script src="js/vectors.js"></script>
+    <script src="js/geometry.js"></script>
+    <script src="js/obj-loader.js"></script>
+    <script src="js/ship-materials.js"></script>
+    <script src="js/flight.js"></script>
+    <script src="js/ships.js"></script>
+    <script src="js/ship-gl.js"></script>
+    <script src="js/ship-lite.js"></script>
+    <script src="js/cities.js"></script>
+    <script src="js/sectors.js"></script>
+    <script src="js/fronts.js"></script>
+    <script src="js/chronicle.js"></script>
+    <script src="js/orbital-support.js"></script>
+    <script src="js/rules.js"></script>
+    <script src="js/opponent.js?v=1-pve"></script>
+    <script src="js/planet.js"></script>
+    <script src="js/lite.js"></script>
+    <script src="js/radio.js"></script>
+    <script src="assets/shots.js"></script>
+    <script src="js/samples.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="assets/transport.js"></script>
+    <script src="js/transport.js"></script>
+    <script src="js/fleet.js"></script>
+    <script src="js/battle.js"></script>
+    <script src="js/sensors.js"></script>
+    <script src="js/allocation.js"></script>
+    <script src="js/orders.js"></script>
+    <script src="js/commands.js"></script>
+    <script src="js/city-markers.js"></script>
+    <script src="js/radar.js"></script>
+    <script src="js/patrol-fire.js"></script>
+    <script src="js/salvage.js?v=1-refit"></script>
+    <script src="js/orbital-battle.js?v=1-refit"></script>
+    <script src="js/scene.js"></script>
+    <script src="js/briefing.js"></script>
+    <script src="js/deck.js"></script>
+    <script src="js/photography.js"></script>
+    <script src="js/district.js"></script>
+    <script src="js/orbital-yard.js?v=1-refit"></script>
+    <script src="js/orbital-shots.js?v=1-refit"></script>
+    <script src="js/foundry.js"></script>
+    <script src="js/spaceport.js"></script>
+    <script src="js/reels.js?v=1-refit"></script>
+    <script src="js/extraction.js"></script>
+    <script src="js/sequence.js"></script>
+    <script src="js/music.js"></script>
+    <script src="js/training.js"></script>
+    <script src="js/archive.js"></script>
+    <script src="js/war-room.js"></script>
+    <script src="js/online-client.js?v=1-pve"></script>
+    <script src="js/online-room.js?v=1-pve"></script>
+    <script src="js/game.js?v=1-pve"></script>
+  </body>
+</html>
